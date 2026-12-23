@@ -1,0 +1,44 @@
+﻿Stage,Skill,Letters or words,Games
+0 Alphabet,Letter names A-F,A-F,Rocket Blast
+0 Alphabet,Letter names G-L,G-L,Rocket Blast
+0 Alphabet,Letter names M-S,M-S,Rocket Blast
+0 Alphabet,Letter names T-Z,T-Z,Rocket Blast
+0 Alphabet,ABC order,A-Z,Alphabet Dot-to-Dot
+0 Alphabet,Missing letter,J K _ M,Broken Bridge
+0 Alphabet,Match capital and lowercase: easy,Cc Kk Oo Pp Ss Uu Vv Ww Xx Zz,Parent and Baby
+0 Alphabet,Match capital and lowercase: medium,Ff Hh Ii Jj Ll Mm Nn Tt Yy,Parent and Baby
+0 Alphabet,Match capital and lowercase: hard,Aa Bb Dd Ee Gg Qq Rr,Parent and Baby
+0 Alphabet,Tell capital from lowercase,"A-Z, a-z",Sound Sort
+0 Alphabet,Tell lookalikes apart,"b/d, p/q, m/n, i/l, u/v",Letter Detective
+1 Letter sounds,Set 1 sounds,s a t p i n,"Rocket Blast, Sound Sort"
+2 Short-vowel words,Words with Set 1,"sat, pat, tap, nap, pan, sit, pit, tip, sip, nip, pin, tin","Word Train, Word Slingshot"
+1 Letter sounds,Set 2 sounds,m d g o c k,"Rocket Blast, Sound Sort"
+2 Short-vowel words,Words with Sets 1-2,"dam, Sam, cat, mat, cap, map, man, can, kid, dig, dip, pot, mop, dog","Word Train, Word Slingshot"
+1 Letter sounds,Set 3 sounds,e u r h b,"Rocket Blast, Sound Sort"
+2 Short-vowel words,Words with Sets 1-3,"ram, bat, hat, bed, red, pen, ten, net, pet, big, hit, rip, hot, hop, hug, bug, mug, sun, run, mud, bud, cup, pup, up, nut, cut, hut, tub, rub","Word Train, Word Slingshot"
+1 Letter sounds,Set 4 sounds,f l j v w,"Rocket Blast, Sound Sort"
+2 Short-vowel words,Words with Sets 1-4,"jam, lap, fan, vet, jet, wet, lid, wig, fit, fin, win, log, fun, leg","Word Train, Word Slingshot"
+1 Letter sounds,Set 5 sounds,x y z qu,"Rocket Blast, Sound Sort"
+2 Short-vowel words,Words with Sets 1-5,"yet, mix, fix, six, zip, fox, box, yes","Word Train, Word Slingshot"
+2 Short-vowel words,Short a families,"-am, -at, -ap, -an","Word Train, Word Slingshot"
+2 Short-vowel words,Short i families,"-id, -ig, -ix, -it, -ip, -in","Word Train, Word Slingshot"
+2 Short-vowel words,Short o families,"-ot, -ox, -op, -og","Word Train, Word Slingshot"
+2 Short-vowel words,Short u families,"-ug, -un, -ud, -up, -ut, -ub","Word Train, Word Slingshot"
+2 Short-vowel words,Short e families,"-ed, -en, -et","Word Train, Word Slingshot"
+2 Short-vowel words,All short vowels mixed,all Stage 2 words,all games
+"3 Two letters, one sound",sh,"ship, shop, shut, fish, dish, cash",all word games
+"3 Two letters, one sound",ch,"chin, chip, chop, rich, much",all word games
+"3 Two letters, one sound",th (quiet: thin),"thin, thick, bath, math, path",all word games
+"3 Two letters, one sound",th (buzzing: this),"this, that, then, them",all word games
+"3 Two letters, one sound",wh,"when, whip, which",all word games
+"3 Two letters, one sound",ck,"duck, sock, back, kick, neck",all word games
+"3 Two letters, one sound",ng,"king, ring, sing, song, long",all word games
+4 Blends,to be written,,
+5 Magic E,a_e families,"-ake, -ate, -ave, -ame, -ane, -ape, -ase",all word games
+5 Magic E,i_e families,"-ide, -ite, -ive, -ike, -ime, -ine, -ipe",all word games
+5 Magic E,o_e families,"-ole, -ope, -ote, -ome, -one, -ose",all word games
+5 Magic E,u_e families,"-ube, -uge, -ule, -une, -uke, -ume, -use, -ute",all word games
+5 Magic E,Short to long pairs,"cap > cape, man > mane, can > cane, pin > pine, hop > hope, hug > huge, cut > cute, tub > tube",Magic E
+6 Vowel teams,to be written,,
+7 R-vowels and gliding vowels,to be written,,
+8 Bigger words,to be written,,
