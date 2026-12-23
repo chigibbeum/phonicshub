@@ -47,11 +47,18 @@ html[data-theme] .top{background:var(--ink)}
 html[data-theme] button[aria-pressed=false]{background:var(--btn)}
 html[data-theme] :is(.sky,.mark,.pop){color:var(--ink)}
 
-/* home page */
-body:has(>#worlds){grid-template-rows:auto auto 1fr}
+/* button icons (icons/): found by the button's name, so a new game gets them with id="full", "hear" or "read" */
+:is(#full,#hear,#read,.corner[href^=settings])::before{content:"";display:inline-block;width:1.5em;height:1.5em;margin:-.3em .45em -.3em -.2em;vertical-align:middle;background:url(icons/sound.svg) 50%/contain no-repeat}
+#full::before{background-image:url(icons/full.svg)}.corner[href^=settings]:not(#x)::before{background-image:url(icons/settings.svg)}
+
+/* home page and settings page */
+.hub{position:relative}
+.corner{display:block;position:absolute;z-index:2;top:16px;right:16px;min-height:44px;padding:9px 16px;border-radius:14px;background:#fff;color:#17324d;font-size:18px;line-height:26px;text-decoration:none}
+.corner.back{right:auto;left:16px}.corner:hover{text-decoration:underline}.corner:focus-visible{outline:4px solid #17324d;outline-offset:3px}
+@media(max-width:700px){.hub>h1{padding-top:72px!important}}
 #worlds{padding:0 max(3vw,16px) 24px}
-#worlds h2{font-size:22px;margin:0 0 8px;text-align:center}
-#worlds div{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;max-width:1300px;margin:auto}
+#worlds h2{font-size:26px;margin:0 0 14px;text-align:center}
+#worlds div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,44%),1fr));gap:14px;max-width:1000px;margin:auto}
 #worlds button{font:inherit;font-size:17px;line-height:1.2;color:#17324d;background:#fff;border:4px solid #fff;border-radius:14px;padding:0 0 8px;display:grid;align-content:start;cursor:pointer;overflow:hidden}
 #worlds button[aria-pressed=true]{border-color:#17324d;background:#17324d;color:#fff}
 #worlds button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
@@ -60,5 +67,5 @@ body:has(>#worlds){grid-template-rows:auto auto 1fr}
 #worlds .monster{background-image:url(worlds/monster.svg);background-position:22% 100%}#worlds .wizard{background-image:url(worlds/wizard.svg)}
 #worlds .kpop{background-image:url(worlds/kpop.svg)}#worlds .island{background-image:url(worlds/island.svg);background-position:62% 100%}
 #worlds .cave{background-image:url(worlds/cave.png);background-position:78% 100%}#worlds .dragon{background-image:url(worlds/dragon.png);background-position:62% 0}#worlds .city{background-image:url(worlds/city.png);background-position:82% 0}
-html[data-theme] body:has(>#worlds){background:var(--shade);color:var(--ink)}
-html[data-theme] body:has(>#worlds)>h1{background:var(--pic) 50% 100%/cover;image-rendering:var(--soft);padding:24px 16px clamp(110px,17vw,230px);margin-bottom:20px}
+html[data-theme] body.hub{background:var(--shade);color:var(--ink)}
+html[data-theme] body.hub>h1{background:var(--pic) 50% 100%/cover;image-rendering:var(--soft);padding:24px 16px clamp(110px,17vw,230px)}

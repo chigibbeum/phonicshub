@@ -1,4 +1,4 @@
-// The "world" chosen on the home page dresses every game: scenery, colors, title lettering and team characters.
+// The "world" chosen on the settings page dresses every game: scenery, colors, title lettering and team characters.
 // Load this file first in <head>. Colors and scenery are in themes.css, pictures in worlds/ (drawn by make-worlds.py).
 {
 const KEY = 'phonics-world', root = document.documentElement;
@@ -28,7 +28,7 @@ try {
   if (Array.isArray(o?.names)) { o.names = o.names.map(n => all.includes(n) ? '' : n); localStorage.setItem('team-doors', JSON.stringify(o)); }
 } catch {}
 
-// home page: the row of worlds goes into #worlds
+// settings page: the row of worlds goes into #worlds
 document.addEventListener('DOMContentLoaded', () => {
   const box = document.getElementById('worlds'); if (!box) return;
   const draw = () => box.innerHTML = `<h2 id="wh">Choose a world</h2><div role="group" aria-labelledby="wh">${WORLDS.map(([id, n]) => `<button data-w="${id}" aria-pressed="${id === now}"><i class="${id || 'own'}"></i>${n}</button>`).join('')}</div>`;
@@ -39,4 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   draw();
 });
+// going back to a page the browser kept in memory: dress it again if the world has changed since
+addEventListener('pageshow', e => { let w = now; try { w = localStorage.getItem(KEY) || ''; } catch {} if (e.persisted && w !== now) location.reload(); });
 }
