@@ -13,7 +13,7 @@
 - **Worlds:** the settings page (`settings.html`, opened with Settings on the home page) has "Choose a world", which dresses every game (Monster Field, Wizard School, K-Pop Stage, Island Village, Crystal Cave, Dragon Sunset, Night City, or each game's own look). The choice is remembered in the browser.
   - Button icons (radio, gear, arrows) are in `icons\`. `themes.css` puts them on `#hear`/`#read`, Settings and `#full`.
   - `themes.js` = the list, title fonts and team characters; `themes.css` = colors and scenery; `worlds\` = pictures, drawn by `python make-worlds.py` (original art; needs Chrome for the pixel worlds).
-  - Playing field: during a game nothing important may sit behind the action. Rocket Blast and Tower Builder show the world only in the two bottom corners (`.side`), Word Train shows it above the train (`.far`), and Team Doors has plain lanes.
+  - Playing field: while a game is on, a world shows only its two flat colors, never scenery. `--p1` (primary) fills the background and `--p2` (secondary) is the floor or the wall behind the doors; both are set per world in `themes.css`. Pictures and scenery are for the home, setup and end screens. Story Hunt keeps its story pictures.
   - A new game page needs `<script src="themes.js"></script>` right after `<meta charset>`, the usual color names (`--ink --snow --red --blue`...) and `.scene`, `.hall`, `.sky`, `.river` or `.space` for its scenery. Vowels stay red and consonants blue in every world.
 - `Phonics Skill List.csv` is the full skill list. `Phonics Word List.csv` is the old Word Train list; nothing reads it now.
 - The full phonics plan and the 20 camp lessons: https://claude.ai/artifact/HjMXHDfurMG6U3imWNpL8e

@@ -20,22 +20,30 @@ html[data-theme] .river{background-color:var(--water)}
 html[data-theme=monster]{--up:#1296dc;--low:#c9f4f7}html[data-theme=island]{--up:#3fb9d6;--low:#dcf8e8}
 html[data-theme] .space{background:var(--land) 50% 100%/max(100%,900px) auto no-repeat,linear-gradient(var(--up),var(--low));image-rendering:var(--soft)}
 html:is([data-theme=monster],[data-theme=island]) .space::before{display:none}
-/* The playing field: while a game is on, the middle stays free. The world stands in the two bottom corners (.side), or above the field (Word Train). Team Doors has only its lanes */
-html[data-theme] #play .space{background:linear-gradient(var(--up),var(--low))}
-.side{display:none}
-html[data-theme] .side{display:block;position:absolute;bottom:0;left:0;width:19%;height:42%;pointer-events:none;background:var(--land) 0 100%/auto 100% no-repeat;image-rendering:var(--soft);-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}
-html[data-theme] .side.r{left:auto;right:0;background-position:100% 100%;-webkit-mask:linear-gradient(270deg,#000 55%,#0000);mask:linear-gradient(270deg,#000 55%,#0000)}
-html[data-theme] #play .scene:has(>.train){background:var(--ground)}
-html[data-theme] #play .hall{background:var(--ink)}
-html[data-theme] #play .scene>.far{background:var(--pic) 50% 82%/cover;image-rendering:var(--soft)}
-/* Snake: the maze is a plain board, so letters stay easy to read, with the world around it */
-html[data-theme] #yard{background:var(--pic) 50% 100%/cover;image-rendering:var(--soft)}
+/* The playing field: while a game is on, the background is two flat colors and no scenery.
+   --p1 (primary) fills it, --p2 (secondary) is the floor, or whatever stands behind the doors */
+html[data-theme=monster]{--p1:#1296dc;--p2:#6cc64c}
+html[data-theme=wizard]{--p1:#241c44;--p2:#a4648f}
+html[data-theme=kpop]{--p1:#5b2aa0;--p2:#ff5fa8}
+html[data-theme=island]{--p1:#35b9c9;--p2:#a5e27a}
+html[data-theme=cave]{--p1:#241a4a;--p2:#2f7f92}
+html[data-theme=dragon]{--p1:#3a1c63;--p2:#f0745c}
+html[data-theme=city]{--p1:#171a45;--p2:#5b66b0}
+html[data-theme] #play .space{background:linear-gradient(var(--p1) 84%,var(--p2) 0)}
+html[data-theme] #play :is(.stars,.far,.trees),html[data-theme] #play :is(.space,.ground)::before{display:none}
+html[data-theme] #play .scene{background:var(--p1)}
+html[data-theme] #play .scene:has(>.train){background:linear-gradient(0deg,var(--p2) 72px,var(--p1) 0)}
+html[data-theme] #play :is(.slope,.ground,.bank){background:var(--p2);border-color:var(--p2)}
+html[data-theme] #play :is(.sky,.hall,#teams,.river){background:var(--p1)}
+html[data-theme] #play #frog svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff)}
+html[data-theme] #play .log{box-shadow:inset -10px 0 0 #e8c38f,0 6px 0 #0004}html[data-theme] #play .log.got{box-shadow:0 6px 0 #0004}
+html[data-theme] #play :is(#board,#pad){background:var(--p2)}
+html[data-theme] #play #yard{background:var(--p1)}
+html[data-theme] #play #maze{box-shadow:0 0 0 calc(var(--z)*.1) var(--floor),0 0 0 calc(var(--z)*.22) var(--p2)}
+/* Snake: the maze is a pale board, so letters stay easy to read */
 html[data-theme] #maze{background:var(--floor);border-radius:4px;box-shadow:0 0 0 calc(var(--z)*.1) var(--floor)}
 html[data-theme] .ground{background:var(--ground);border-color:var(--ground)}
 html[data-theme] .ground::before{content:"";position:absolute;left:8%;right:8%;bottom:100%;aspect-ratio:3;background:var(--land) 50% 100%/100% auto no-repeat;image-rendering:var(--soft)}
-html[data-theme] #play .ground::before{display:none}
-html[data-theme] .ground .side{bottom:100%;left:8.3%;width:22%;height:calc(var(--f)*2.6)}html[data-theme] .ground .side.r{left:auto;right:8.3%}
-html[data-theme] :is(#setup,#end) .side{display:none}
 html:is([data-theme=wizard],[data-theme=kpop],[data-theme=cave],[data-theme=dragon],[data-theme=city]) .sky:not(.night){background:linear-gradient(var(--up),var(--low))}
 html[data-theme] :is(.scene,.hall,.sky,.river,.space) h1,html[data-theme] body>h1{font-family:var(--f1),Fredoka,sans-serif;color:var(--title);-webkit-text-stroke:.16em var(--edge);paint-order:stroke fill;letter-spacing:.01em}
 
