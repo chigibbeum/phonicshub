@@ -17,6 +17,11 @@
 .fl{height:var(--f)}.fl svg,.roof svg{display:block;width:100%;height:100%;overflow:visible}
 .roof{height:calc(var(--f)*.9);width:calc(var(--f)*3.3)}
 .fl.new{animation:drop .7s cubic-bezier(.4,0,.6,1.25)}@keyframes drop{from{transform:translate(-50%,-55vh)}}
+/* a floor that falls down, and the hole under a tower with no floors */
+.fl.lost{animation:fall .9s ease-in forwards}@keyframes fall{35%{transform:translate(-62%,-6%) rotate(-7deg)}to{transform:translate(-120%,70vh) rotate(-50deg);opacity:0}}
+.hole{position:absolute;left:50%;width:calc(var(--f)*3.2);transform:translateX(-50%);background:linear-gradient(#0000 0 12%,#0003 12% 20%,#0000 20%) 0 0/100% calc(var(--f)*.5),linear-gradient(#5a3a28,#1c1018);border:solid #7a5238;border-width:0 6px 6px;border-radius:0 0 calc(var(--f)*.5) calc(var(--f)*.5)}
+.hole svg{position:absolute;bottom:4px;left:50%;height:calc(var(--f)*.5);transform:translateX(-50%)}
+#strikes{display:flex;gap:6px}#strikes i{width:30px;height:30px;border-radius:9px;border:3px solid #ffffff70;display:grid;place-items:center;font:600 20px/1 Fredoka,sans-serif;color:#fff}#strikes i.x{background:var(--red);border-color:#fff}
 .shake .fl,.shake .roof{animation:sh .5s}@keyframes sh{25%{margin-left:-8px}60%{margin-left:8px}}
 .mark{position:absolute;z-index:2;width:26%;max-width:130px;text-align:center;font-size:15px;line-height:1.2;color:#2b2350}
 .mark svg{display:block;width:70%;margin:0 auto 4px;max-height:64px}.mark span{display:inline-block;background:var(--snow);border-radius:9px;padding:3px 9px}
@@ -45,7 +50,7 @@ textarea{min-height:90px;font-size:16px}
 .door svg{height:46%;display:block;margin:auto}
 #ask{background:var(--snow)}
 @media(max-width:700px){#play{grid-template:auto 36% minmax(0,1fr)/minmax(0,1fr)}#play .sky{--f:7vh;--g:4vh}#turn{flex-basis:100%;text-align:left}.door{font-size:17px}.door::after{display:none}}
-@media(prefers-reduced-motion:reduce){.fl,.roof,.world,.stars{animation:none!important;transition:none}}
+@media(prefers-reduced-motion:reduce){.fl,.roof,.world,.stars{animation:none!important;transition:none}.fl.lost{display:none}}
 </style></head><body>
 
 <main id="setup">
@@ -60,6 +65,7 @@ textarea{min-height:90px;font-size:16px}
       <div class="lines" id="skills"></div>
       <details><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
     <section id="kbox"><h2>What will the class do?</h2><div class="opts" id="kinds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div></section>
+    <section><h2>What happens after a wrong answer?</h2><div class="opts" id="fall" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div></section>
     <div class="two">
       <section><h2>How many doors today?</h2><div class="row" id="goal"></div></section>
       <section><h2>Whose voice?</h2><div class="opts" id="voice"></div></section>
@@ -73,7 +79,7 @@ textarea{min-height:90px;font-size:16px}
 </main>
 
 <main id="play" hidden>
-  <div class="top"><button id="quit">Stop</button><button id="undo">Undo</button><button id="full">Full screen</button><p id="turn" role="status"></p></div>
+  <div class="top"><button id="quit">Stop</button><button id="undo">Undo</button><button id="full">Full screen</button><div id="strikes" role="img" hidden></div><p id="turn" role="status"></p></div>
   <div class="sky" id="sky"><div class="pop" id="pop" role="status"></div></div>
   <div id="board"></div>
   <div id="ask" hidden></div>
@@ -114,42 +120,51 @@ const o = b => `<svg viewBox="0 0 100 60" aria-hidden="true">${b}</svg>`, cloud 
 const MARKS = [[5,'the treetops','Treetops',o('<path d="M50 0l26 34H62l18 24H20l18-24H24z" fill="#1f7a4a"/>')],[12,'the birds','Birds',o('<path d="M8 26q16-14 26 4 10-18 26-4M46 48q12-10 20 3 8-13 20-3" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/>')],[25,'the clouds','Clouds',o(cloud)],[40,'the airplanes','Airplanes',o('<path d="M6 32q30-12 74-8 14 2 14 8t-14 8q-44 4-74-8z" fill="#fff"/><path d="M50 26L34 4h12l24 22zM50 38L34 58h12l24-20zM14 28L4 12h10l12 15z" fill="#d12f4f"/>')],[60,'the night sky','Night sky',o('<path d="M50 4l7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z" fill="#ffd23f"/>')],[80,'the satellites','Satellites',o('<path d="M38 18h24v24H38z" fill="#d6d9e8"/><path d="M4 20h28v20H4zM68 20h28v20H68z" fill="#4f9be0"/><path d="M50 18V4" stroke="#d6d9e8" stroke-width="4"/>')],[100,'the Moon','The Moon',o('<circle cx="50" cy="30" r="29" fill="#fff3c4"/><g fill="#e3d08e"><circle cx="40" cy="20" r="6"/><circle cx="60" cy="36" r="8"/><circle cx="38" cy="42" r="4"/></g>')],[150,'the planets','Planets',o('<circle cx="50" cy="30" r="20" fill="#ff9d5c"/><path d="M18 40q32 6 64-20" stroke="#ffe1a8" stroke-width="6" fill="none" stroke-linecap="round"/>')],[200,'the stars','Stars',o('<path d="M30 6l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1zM74 22l4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1z" fill="#ffd23f"/>')]];
 const SKY = [[0,'#8fe0d6','#e6fbe4'],[12,'#7fcdf3','#dff4ff'],[25,'#64aeea','#cfeaff'],[40,'#ff9e8a','#ffe0a8'],[60,'#3b3a78','#b85f97'],[80,'#1c1b4b','#3b3a78'],[100,'#0d0f33','#24235c']];
 // keep: space in px above the roof for the title or message
-function tower(el, floors, keep, fresh = 0) {
+// lost: rooms that fall off the top now. hole: how deep the ground is dug when there are no floors
+function tower(el, floors, keep, { fresh = 0, lost = '', hole = 0 } = {}) {
   if (!el.querySelector('.world')) el.insertAdjacentHTML('afterbegin', '<div class="stars"></div><div class="world"><div class="fl"></div></div>');
   const f = el.querySelector('.fl,.roof').getBoundingClientRect().width / (el.querySelector('.fl') ? 3 : 3.3) || 54, below = Math.max(1, Math.floor((el.clientHeight - keep - f * 1.9) / f));
   const n = floors.length, [, a, b] = SKY.filter(s => s[0] <= n).pop(), up = Math.max(0, n - below), at = i => `bottom:calc(var(--g) + var(--f)*${i})`;
   el.style.setProperty('--a', a); el.style.setProperty('--b', b); el.classList.toggle('night', n >= 60);
-  const w = el.querySelector('.world'); w.style.transform = `translateY(calc(var(--f)*${up}))`;
-  let h = up < 6 ? '<div class="ground"></div>' : '';
+  const w = el.querySelector('.world'); w.style.transform = `translateY(calc(var(--f)*${up - hole * .5}))`;
+  let h = up < 6 ? '<div class="ground"><i class="side"></i><i class="side r"></i></div>' : '';
   MARKS.forEach(([m, , t, svg], i) => { if (Math.abs(m - n) < 16) h += `<div class="mark" style="${at(m - 1)};${i % 2 ? 'right' : 'left'}:2%">${svg}<span>${m} ${t}</span></div>`; });
   for (let i = Math.max(0, up - 3); i < n; i++) h += `<div class="fl ${i >= n - fresh ? 'new' : ''}" style="${at(i)}">${ROOMS[floors[i]]}</div>`;
-  w.innerHTML = h + `<div class="roof" style="${at(n)}">${ROOF}</div>`;
+  [...lost].forEach((r, i) => h += `<div class="fl lost" style="${at(n + i)};animation-delay:${(lost.length - 1 - i) * 90}ms">${ROOMS[r]}</div>`);
+  if (hole) h += `<div class="hole" style="height:calc(var(--f)*${hole * .5});bottom:calc(var(--g) - var(--f)*${hole * .5})">${window.MONSTERS[0][2]}</div>`;
+  w.innerHTML = h + `<div class="roof" style="${at(n)}${hole ? ';visibility:hidden' : ''}">${ROOF}</div>`;
 }
 const nextMark = n => { const m = MARKS.find(m => m[0] > n); return m ? `${m[0] - n} more to reach ${m[1]}` : 'taller than the stars'; };
 
-/* saved classes: id, n name, f floors, w words (1 known, 0 to practice), log of building days */
-const KEY = 'phonics-classes'; let ALL = [], saved = true;
-const clean = c => ({ id: String(c.id), n: String(c.n).slice(0, 24), f: String(c.f).replace(/[^a-hG]/g, ''), w: Object.fromEntries(Object.entries(c.w || {}).map(([k, v]) => [k, v ? 1 : 0])), log: (Array.isArray(c.log) ? c.log : []).map(l => ({ d: String(l.d), t: String(l.t), a: +l.a || 0, q: +l.q || 0 })) });
+/* saved classes: id, n name, f floors, h how deep the hole is (only with no floors), w words (1 known, 0 to practice), log of building days */
+const KEY = 'phonics-classes', DEEP = 5; let ALL = [], saved = true;
+const clean = c => ({ id: String(c.id), n: String(c.n).slice(0, 24), f: String(c.f).replace(/[^a-hG]/g, ''), h: c.f ? 0 : Math.max(0, Math.min(DEEP, c.h | 0)), w: Object.fromEntries(Object.entries(c.w || {}).map(([k, v]) => [k, v ? 1 : 0])), log: (Array.isArray(c.log) ? c.log : []).map(l => ({ d: String(l.d), t: String(l.t), a: +l.a || 0, q: +l.q || 0 })) });
 try { const a = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(a)) ALL = a.map(clean); } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(ALL)); saved = true; } catch { saved = false; } };
 
-const S = { by: 'lesson', lesson: 2, mix: false, skills: ['2.1'], off: [], kinds: ['read','spell','miss'], voice: 'teacher', goal: 12, cls: '' };
+const S = { by: 'lesson', lesson: 2, mix: false, skills: ['2.1'], off: [], kinds: ['read','spell','miss'], voice: 'teacher', goal: 12, cls: '', fall: 'floor' };
+const FALL = [['floor', 'Lose a floor', 'The top floor falls. With no floors left, a hole opens and the class fills it first.'], ['three', 'Three misses', 'On the third miss, every floor built today falls. Floors from other days are safe.'], ['none', 'Nothing falls', 'The word comes back later.']];
+const STORM = 'Storm! A correct answer adds a floor. A miss blows ', GIFTS = { crane: [4, 'Big crane! A correct answer adds 2 floors.'], gold: [3, 'Golden room! A correct answer adds a special floor.'], storm: [4, ''] };
+const level = c => c.f.length - c.h, height = c => c.h ? `a hole ${c.h} deep` : many(c.f.length, 'floor');
+const D_list = (id, a, v) => $(id).innerHTML = a.map(([k, t, d]) => `<button data-v="${k}" aria-pressed="${k === v}">${t}<small>${d}</small></button>`).join('');
+const status = c => c.h ? `${height(c)}. Fill it to start the tower` : `${height(c)}, ${nextMark(c.f.length)}`;
 const cls = () => ALL.find(c => c.id === S.cls), toPractice = c => Object.keys(c.w).filter(w => !c.w[w]);
 let G = null, removing = false;
 const D = Doors({ S, key: 'tower-builder', judged, icons: { ok: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l17 15v19H3V18z" fill="#ffd23f"/><path d="M15 22h10v15H15z" fill="#d12f4f"/></svg>', no: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8l24 24M32 8L8 32" stroke="#8edccb" stroke-width="7" stroke-linecap="round"/></svg>' },
-  gifts: { crane: [4, 'Big crane! A correct answer adds 2 floors.'], gold: [3, 'Golden room! A correct answer adds a special floor.'], storm: [4, 'Storm! A correct answer adds a floor. A miss blows one away.'] },
+  gifts: GIFTS,
   setup() {
     const c = cls();
-    $('classes').innerHTML = ALL.map(x => `<button data-v="${esc(x.id)}" aria-pressed="${x === c}">${esc(x.n)}<small>${many(x.f.length, 'floor')}</small></button>`).join('') || '<p>Add your first class to start a tower.</p>';
+    $('classes').innerHTML = ALL.map(x => `<button data-v="${esc(x.id)}" aria-pressed="${x === c}">${esc(x.n)}<small>${x.h ? `Hole ${x.h} deep` : many(x.f.length, 'floor')}</small></button>`).join('') || '<p>Add your first class to start a tower.</p>';
     $('goal').innerHTML = [8, 12, 16, 20].map(n => `<button data-v="${n}" aria-pressed="${S.goal === n}">${n}</button>`).join('');
-    tower($('sky0'), c ? c.f : 'dbac', innerWidth < 760 ? 140 : 90); $('info').hidden = !c;
+    D_list('fall', FALL, S.fall);
+    tower($('sky0'), c ? c.f : 'dbac', innerWidth < 760 ? 140 : 90, { hole: c?.h }); $('info').hidden = !c;
     if (c) {
       const p = toPractice(c), k = Object.keys(c.w).length - p.length;
-      $('info').innerHTML = `<p><strong>${esc(c.n)}:</strong> ${many(c.f.length, 'floor')}, ${nextMark(c.f.length)}. ${many(k, 'word')} known so far.</p>${p.length ? `<div><h3>Still to practice</h3><ul class="words again">${p.slice(0, 24).map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}${c.log.length ? `<div><h3>Building days</h3><ol id="log">${c.log.slice(-6).reverse().map(l => `<li><span>${esc(l.d)}</span><span>${esc(l.t)}</span><span>${many(Math.max(0, l.a), 'floor')} from ${many(l.q, 'door')}</span></li>`).join('')}</ol></div>` : ''}<div class="row">${removing ? `<span style="width:auto">Remove ${esc(c.n)} and its tower? This can’t be undone.</span><button data-r="yes" class="big" style="font-size:17px;min-height:44px;padding:8px 16px">Remove class</button><button data-r="no">Keep it</button>` : '<button data-r="ask">Remove this class</button>'}</div>`;
+      $('info').innerHTML = `<p><strong>${esc(c.n)}:</strong> ${status(c)}. ${many(k, 'word')} known so far.</p>${p.length ? `<div><h3>Still to practice</h3><ul class="words again">${p.slice(0, 24).map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}${c.log.length ? `<div><h3>Building days</h3><ol id="log">${c.log.slice(-6).reverse().map(l => `<li><span>${esc(l.d)}</span><span>${esc(l.t)}</span><span>${many(Math.max(0, l.a), 'floor')} from ${many(l.q, 'door')}</span></li>`).join('')}</ol></div>` : ''}<div class="row">${removing ? `<span style="width:auto">Remove ${esc(c.n)} and its tower? This can’t be undone.</span><button data-r="yes" class="big" style="font-size:17px;min-height:44px;padding:8px 16px">Remove class</button><button data-r="no">Keep it</button>` : '<button data-r="ask">Remove this class</button>'}</div>`;
     }
     return c ? '' : ALL.length ? 'Choose a class first.' : 'Add a class first.';
   } });
-D.on('classes', v => { S.cls = v; removing = false; }); D.on('goal', v => S.goal = +v);
+D.on('fall', v => S.fall = v); D.on('classes', v => { S.cls = v; removing = false; }); D.on('goal', v => S.goal = +v);
 $('add').addEventListener('submit', e => {
   e.preventDefault(); const n = $('cname').value.trim(); if (!n) return $('cname').focus();
   const c = clean({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n, f: '' }); ALL.push(c); S.cls = c.id; $('cname').value = ''; removing = false; store(); D.setup();
@@ -169,7 +184,7 @@ $('load').onclick = () => {
   try {
     const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('code').value.trim()), c => c.charCodeAt()))); if (!Array.isArray(a) || a.some(c => !c.id || !c.n)) throw 0;
     // the same class on both computers: keep the taller tower
-    let k = 0; for (const c of a.map(clean)) { const i = ALL.findIndex(x => x.id === c.id); if (i < 0) { ALL.push(c); k++; } else if (c.f.length > ALL[i].f.length) { ALL[i] = c; k++; } }
+    let k = 0; for (const c of a.map(clean)) { const i = ALL.findIndex(x => x.id === c.id); if (i < 0) { ALL.push(c); k++; } else if (level(c) > level(ALL[i])) { ALL[i] = c; k++; } }
     store(); D.setup(); say(k ? `Loaded ${many(k, 'class').replace(/classs$/, 'classes')}.` : 'These classes are already here.');
   } catch { say('That code didn’t work. Copy the whole code and try again.'); }
 };
@@ -178,34 +193,42 @@ $('load').onclick = () => {
 function begin() {
   const c = cls(); if (!c) return;
   const L = window.LESSONS.find(l => l.n === S.lesson), old = toPractice(c).sort(() => Math.random() - .5).slice(0, 3);
-  G = { t: 0, from: c.f.length, last: null };
+  G = { t: 0, from: level(c), base: c.f.length, x: 0, last: null };
+  GIFTS.storm[1] = STORM + (S.fall === 'floor' ? '2 away.' : '1 away.');
   c.log.push({ d: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), t: S.by === 'lesson' ? `Lesson ${L.n}: ${L.t}` : 'Phonics skills', a: 0, q: 0 });
   $('pop').classList.remove('on'); D.start(old); D.show('play'); hud();
 }
-function hud(fresh) {
-  const c = cls(); tower($('sky'), c.f, 60, fresh);
-  $('turn').textContent = `${many(c.f.length, 'floor')}, ${nextMark(c.f.length)}. Door ${Math.min(G.t + 1, S.goal)} of ${S.goal}`; $('undo').disabled = !G.last;
+function hud(moved = {}) {
+  const c = cls(); tower($('sky'), c.f, 60, { ...moved, hole: c.h });
+  $('strikes').hidden = S.fall !== 'three'; $('strikes').innerHTML = [0, 1, 2].map(i => `<i class="${i < G.x ? 'x' : ''}">${i < G.x ? '✕' : ''}</i>`).join(''); $('strikes').setAttribute('aria-label', `${G.x} of 3 misses`);
+  $('turn').textContent = `${status(c).replace(/^a/, 'A')}. Door ${Math.min(G.t + 1, S.goal)} of ${S.goal}`; $('undo').disabled = !G.last;
 }
 const pop = t => { $('pop').textContent = t; $('pop').classList.remove('on'); $('pop').offsetWidth; $('pop').classList.add('on'); };
 const pickRoom = f => { let r; do r = 'abcdefgh'[Math.random() * 8 | 0]; while (f.slice(-2).includes(r)); return r; };
 function judged(ok, g) {
-  const c = cls(), n = c.f.length, w = D.cur.w; G.last = { f: c.f, w: { ...c.w }, t: G.t, log: { ...c.log[c.log.length - 1] } };
-  if (ok) { if (g === 'gold') c.f += 'G'; else for (let i = 0; i < (g === 'crane' ? 2 : 1); i++) c.f += pickRoom(c.f); } else if (g === 'storm') c.f = c.f.slice(0, -1);
-  c.w[w] = ok ? 1 : 0; G.t++; Object.assign(c.log[c.log.length - 1], { a: c.f.length - G.from, q: G.t }); store();
-  hud(Math.max(0, c.f.length - n));
+  const c = cls(), n = c.f.length, w = D.cur.w, was = c.f, deep = c.h; G.last = { f: c.f, h: c.h, x: G.x, w: { ...c.w }, t: G.t, log: { ...c.log[c.log.length - 1] } };
+  let fell = false; // the third miss
+  if (ok) { if (g === 'gold') { c.h = 0; c.f += 'G'; } else for (let i = 0; i < (g === 'crane' ? 2 : 1); i++) if (c.h) c.h--; else c.f += pickRoom(c.f); }
+  else {
+    for (let i = (S.fall === 'floor') + (g === 'storm'); i > 0; i--) if (c.f) c.f = c.f.slice(0, -1); else if (S.fall === 'floor') c.h = Math.min(DEEP, c.h + 1);
+    if (S.fall === 'three' && ++G.x === 3) { G.x = 0; fell = true; c.f = c.f.slice(0, G.base); }
+  }
+  c.w[w] = ok ? 1 : 0; G.t++; Object.assign(c.log[c.log.length - 1], { a: level(c) - G.from, q: G.t }); store();
+  const lost = was.slice(c.f.length); hud({ fresh: Math.max(0, c.f.length - n), lost });
   const m = MARKS.find(m => m[0] > n && m[0] <= c.f.length), sky = $('sky');
   sky.classList.remove('shake'); if (!ok) { sky.offsetWidth; sky.classList.add('shake'); }
-  pop(m ? `You reached ${m[1]}!` : ok ? g === 'crane' ? '2 new floors!' : g === 'gold' ? 'A golden room!' : 'A new floor!' : g === 'storm' && n ? 'The storm took a floor!' : 'That word will come back.');
+  pop(m ? `You reached ${m[1]}!` : ok ? c.h ? 'The hole is filling up!' : deep && c.f === was ? 'You filled the hole!' : g === 'gold' ? 'A golden room!' : c.f.length - n === 2 ? '2 new floors!' : 'A new floor!'
+    : fell ? lost ? 'Three misses! Today’s floors fell down!' : 'Three misses! Start again!' : c.h ? deep ? c.h > deep ? 'The hole got deeper!' : 'The hole is very deep! Fill it up!' : 'Oh no, a hole!' : lost ? g === 'storm' ? `The storm took ${many(lost.length, 'floor')}!` : 'The top floor fell!' : S.fall === 'three' ? `Miss ${G.x} of 3!` : 'That word will come back.');
   if (G.t < S.goal) return false;
   finish(); return true;
 }
 function finish() {
-  const c = cls(), a = c.f.length - G.from; D.show('end'); tower($('sky2'), c.f, 90);
-  $('endt').textContent = a > 0 ? `${many(a, 'new floor')}!` : 'The tower is still standing!';
-  $('endp').textContent = `${c.n}’s tower has ${many(c.f.length, 'floor')}, ${nextMark(c.f.length)}. ${saved ? 'It’s saved for next time.' : 'This browser couldn’t save it, so copy your class code before you close the page.'}`;
+  const c = cls(), a = c.f.length - G.base; D.show('end'); tower($('sky2'), c.f, 90, { hole: c.h });
+  $('endt').textContent = a > 0 ? `${many(a, 'new floor')}!` : c.h ? 'Fill the hole next time!' : c.f ? 'The tower is still standing!' : 'Ready to build next time!';
+  $('endp').textContent = `${c.n}’s tower ${c.h ? 'is' : 'has'} ${status(c)}. ${saved ? 'It’s saved for next time.' : 'This browser couldn’t save it, so copy your class code before you close the page.'}`;
   D.results(); $('endt').focus({ preventScroll: true });
 }
-const undo = () => { if (!G.last || !D.undo()) return; const c = cls(); c.f = G.last.f; c.w = G.last.w; c.log[c.log.length - 1] = G.last.log; G.t = G.last.t; G.last = null; store(); D.show('play'); hud(); };
+const undo = () => { if (!G.last || !D.undo()) return; const c = cls(); c.f = G.last.f; c.h = G.last.h; G.x = G.last.x; c.w = G.last.w; c.log[c.log.length - 1] = G.last.log; G.t = G.last.t; G.last = null; store(); D.show('play'); hud(); };
 $('undo').onclick = $('undo2').onclick = undo;
 $('start').onclick = $('again').onclick = begin;
 $('quit').onclick = $('change').onclick = () => { const c = cls(); if (c && c.log.length && !c.log[c.log.length - 1].q) c.log.pop(); store(); D.quit(); D.setup(); };

@@ -12,21 +12,30 @@ html:is([data-theme=cave],[data-theme=dragon],[data-theme=city]){--f1:"Pixelify 
 
 /* scenery */
 html[data-theme] :is(.scene,.hall){background:var(--pic) 50% 100%/cover;image-rendering:var(--soft)}
-html[data-theme] .scene>:is(.land,.peaks){display:none}
+html[data-theme] :is(.scene,.far)>:is(.land,.peaks){display:none}
 html[data-theme] .scene:has(>.slope){background-position:50% 55%}
-html[data-theme] .team{opacity:1}
-html[data-theme] #teams .team:not(.now){filter:brightness(.82)}
 html[data-theme] .beam{background:var(--ink)}
 html[data-theme] .river{background-color:var(--water)}
 /* Rocket Blast: the world below, its sky above. Stars only in the night worlds */
 html[data-theme=monster]{--up:#1296dc;--low:#c9f4f7}html[data-theme=island]{--up:#3fb9d6;--low:#dcf8e8}
 html[data-theme] .space{background:var(--land) 50% 100%/max(100%,900px) auto no-repeat,linear-gradient(var(--up),var(--low));image-rendering:var(--soft)}
 html:is([data-theme=monster],[data-theme=island]) .space::before{display:none}
+/* The playing field: while a game is on, the middle stays free. The world stands in the two bottom corners (.side), or above the field (Word Train). Team Doors has only its lanes */
+html[data-theme] #play .space{background:linear-gradient(var(--up),var(--low))}
+.side{display:none}
+html[data-theme] .side{display:block;position:absolute;bottom:0;left:0;width:19%;height:42%;pointer-events:none;background:var(--land) 0 100%/auto 100% no-repeat;image-rendering:var(--soft);-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}
+html[data-theme] .side.r{left:auto;right:0;background-position:100% 100%;-webkit-mask:linear-gradient(270deg,#000 55%,#0000);mask:linear-gradient(270deg,#000 55%,#0000)}
+html[data-theme] #play .scene:has(>.train){background:var(--ground)}
+html[data-theme] #play .hall{background:var(--ink)}
+html[data-theme] #play .scene>.far{background:var(--pic) 50% 82%/cover;image-rendering:var(--soft)}
 /* Snake: the maze is a plain board, so letters stay easy to read, with the world around it */
 html[data-theme] #yard{background:var(--pic) 50% 100%/cover;image-rendering:var(--soft)}
 html[data-theme] #maze{background:var(--floor);border-radius:4px;box-shadow:0 0 0 calc(var(--z)*.1) var(--floor)}
 html[data-theme] .ground{background:var(--ground);border-color:var(--ground)}
 html[data-theme] .ground::before{content:"";position:absolute;left:8%;right:8%;bottom:100%;aspect-ratio:3;background:var(--land) 50% 100%/100% auto no-repeat;image-rendering:var(--soft)}
+html[data-theme] #play .ground::before{display:none}
+html[data-theme] .ground .side{bottom:100%;left:8.3%;width:22%;height:calc(var(--f)*2.6)}html[data-theme] .ground .side.r{left:auto;right:8.3%}
+html[data-theme] :is(#setup,#end) .side{display:none}
 html:is([data-theme=wizard],[data-theme=kpop],[data-theme=cave],[data-theme=dragon],[data-theme=city]) .sky:not(.night){background:linear-gradient(var(--up),var(--low))}
 html[data-theme] :is(.scene,.hall,.sky,.river,.space) h1,html[data-theme] body>h1{font-family:var(--f1),Fredoka,sans-serif;color:var(--title);-webkit-text-stroke:.16em var(--edge);paint-order:stroke fill;letter-spacing:.01em}
 
