@@ -15,3 +15,7 @@
   - A new game page needs `<script src="themes.js"></script>` right after `<meta charset>`, the usual color names (`--ink --snow --red --blue`...) and `.scene`, `.hall`, `.sky`, `.river` or `.space` for its scenery. Vowels stay red and consonants blue in every world.
 - `Phonics Skill List.csv` is the full skill list. `Phonics Word List.csv` is the old Word Train list; nothing reads it now.
 - The full phonics plan and the 20 camp lessons: https://claude.ai/artifact/HjMXHDfurMG6U3imWNpL8e
+
+## Live site
+
+https://phonics.gibbeumful.com (Vercel project `phonicshub`). Every push to `main` updates it. `vercel.json` publishes only the `Website` folder.
