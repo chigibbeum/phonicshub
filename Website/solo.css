@@ -1,0 +1,14 @@
+/* Shared by the games that check answers themselves (Frog Hop, Snake). Load after game.css. */
+.hero .home{position:absolute;z-index:4;left:16px;top:16px;background:var(--snow);padding-top:10px}
+.fit{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#play{height:100dvh;min-height:520px;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.top{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 14px}.top button{color:var(--ink)}
+#dots{flex:1;display:flex;gap:6px;justify-content:flex-end}#dots i{flex:1;max-width:36px;height:14px;border-radius:7px;background:#ffffff40}#dots i.ok{background:var(--gold)}#dots i.cur{background:#fff}
+#sign{background:var(--snow);display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:center;padding:8px 14px;min-height:clamp(84px,15vh,132px);text-align:center}
+#sign .pic{font-size:clamp(44px,9vh,84px);line-height:1.1}
+#sign .tile{font-size:clamp(28px,6vh,56px);min-width:1.3em}
+#sign .tile.w{background:transparent;color:transparent;box-shadow:inset 0 0 0 3px var(--shade)}
+#sign .tile.old{background:var(--btn);color:var(--ink)}
+#msg{font-size:clamp(18px,3vh,26px)}
+#next{position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:600px){#sign{gap:4px 12px}#sign .tile{font-size:28px}}

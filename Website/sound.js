@@ -1,7 +1,8 @@
 // Shared by every game: teacher recordings, computer voice, small effects.
 window.Sound = (() => {
   // key, letters, example word
-  const SOUNDS = [['s','s','sun'],['a','a','cat'],['t','t','ten'],['p','p','pen'],['i','i','pig'],['n','n','net'],['m','m','map'],['d','d','dog'],['g','g','get'],['o','o','hot'],['k','c, k, ck','cat, kid, duck'],['e','e','bed'],['u','u','cup'],['r','r','run'],['h','h','hat'],['b','b','bat'],['f','f','fan'],['l','l','leg'],['j','j','jam'],['v','v','vet'],['w','w, wh','win, when'],['x','x','box'],['y','y','yes'],['z','z','zip'],['sh','sh','ship'],['ch','ch','chin'],['th','th','thin'],['dh','th','this'],['ng','ng','king'],['ay','a_e','cake'],['eye','i_e','bike'],['oh','o_e','bone'],['yoo','u_e','cube'],['oo','u_e','June']];
+  const SOUNDS = [['s','s','sun'],['a','a','cat'],['t','t','ten'],['p','p','pen'],['i','i','pig'],['n','n','net'],['m','m','map'],['d','d','dog'],['g','g','get'],['o','o','hot'],['k','c, k, ck','cat, kid, duck'],['e','e','bed'],['u','u','cup'],['r','r','run'],['h','h','hat'],['b','b','bat'],['f','f','fan'],['l','l','leg'],['j','j','jam'],['v','v','vet'],['w','w, wh','win, when'],['x','x','box'],['y','y','yes'],['z','z','zip'],['sh','sh','ship'],['ch','ch','chin'],['th','th','thin'],['dh','th','this'],['ng','ng','king'],['kw','qu','queen'],['ay','a_e, ai, ay','cake, rain, day'],['ee','ee, ea','tree, leaf'],['eye','i_e, igh, y','bike, night, my'],['oh','o_e, oa, ow','bone, boat, show'],['yoo','u_e','cube'],['oo','oo, ue, ew','moon, blue, new'],['uu','oo','book'],['ar','ar','car'],['or','or, ore','fork, store'],['er','er, ir, ur','her, bird, turn'],['ow','ou, ow','house, cow'],['oy','oi, oy','join, boy'],['aw','aw, al','saw, ball'],['air','air, ear','chair, bear'],['ear','ear','year']];
+  const VOWELS = 'a e i o u ay ee eye oh yoo oo uu ar or er ow oy aw air ear'.split(' ');
   const rec = { ...(window.VOICE || {}) };
   let db = null, audio = null, ctx = null;
   const store = mode => db.transaction('voice', mode).objectStore('voice');
@@ -68,5 +69,5 @@ window.Sound = (() => {
     });
   }
   function stopRecord() { if (recorder && recorder.state === 'recording') recorder.stop(); }
-  return { canSay, hasVoice, onVoices, SOUNDS, rec, ready, save, stop, play, word, sound, fx, record, stopRecord, exportFile: () => 'window.VOICE=' + JSON.stringify(rec) + ';\n' };
+  return { canSay, hasVoice, onVoices, SOUNDS, VOWELS, rec, ready, save, stop, play, word, sound, fx, record, stopRecord, exportFile: () => 'window.VOICE=' + JSON.stringify(rec) + ';\n' };
 })();

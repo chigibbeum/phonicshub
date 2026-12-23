@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Class Escape</title>
+<meta name="claude:search" content="Class Escape, a whole-class phonics game for a big screen. Students sled downhill away from a giant rolling snowball, choose numbered doors, then read, spell or complete the word behind each one. The teacher decides if the answer is right. Bright illustrated winter mountain.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+<style>
+:root{color-scheme:light;--ink:#12403c;--snow:#f7fcff;--shade:#cfe4ee;--red:#cf2f45;--deep:#931c2e;--blue:#1b6fb8;--gold:#ffc93c;--pine:#1d6b5b;--btn:#dcebf2}
+
+/* mountain */
+.scene{position:relative;overflow:hidden;background:linear-gradient(#f7a072,#ffd9a8 48%,#fff0d6 70%)}
+.scene>*{position:absolute}
+.peaks{inset:0;width:100%;height:100%}
+.slope{left:-5%;right:-5%;top:58%;height:90%;background:linear-gradient(var(--snow),var(--shade));transform:rotate(2.5deg);transform-origin:50% 0}
+.trees{left:-5%;width:110%;top:18%;height:52%;transform:rotate(2.5deg);background:repeat-x 0 100%/auto 100%}
+.trees.front{top:74%;height:46%}
+.ball{width:var(--b);height:var(--b);top:calc(64% - var(--b)*.84);left:0;transform:translateX(-50%)}
+.ball svg,.sled svg{display:block;width:100%;height:100%;overflow:visible}
+.sled{width:calc(var(--b)*1.25);height:calc(var(--b)*.75);top:calc(69% - var(--b)*.66);left:66%;transform:translateX(-50%) rotate(2.5deg)}
+.zip{animation:zip .8s}@keyframes zip{40%{transform:translateX(-10%) rotate(-4deg)}}
+.wobble{animation:wob .6s}@keyframes wob{25%{transform:translateX(-50%) rotate(-9deg)}60%{transform:translateX(-50%) rotate(10deg)}}
+.cabin{right:3%;top:6%;height:66%}
+.pop{left:66%;top:8%;font-size:clamp(24px,4vw,40px);font-weight:600;color:var(--ink);background:var(--snow);border-radius:14px;padding:0 14px;opacity:0;transform:translateX(-50%)}
+.pop.on{animation:pop 1.5s}@keyframes pop{10%,70%{opacity:1}100%{opacity:0;translate:0 -30px}}
+
+/* setup */
+#setup .scene,#end .scene{height:clamp(250px,38vw,380px);--b:clamp(90px,15vw,160px)}
+#setup h1,#end h1{top:26px;left:0;right:0;text-align:center;z-index:2;padding:0 16px}
+#setup .home{z-index:3;left:16px;top:16px;background:var(--snow);padding-top:10px}
+/* game */
+#play{height:100dvh;min-height:560px;display:grid;grid-template-rows:auto 34% minmax(0,1fr)}
+.top{background:var(--ink);color:#fff;display:flex;gap:10px 14px;align-items:center;padding:8px 14px}.top button{color:var(--ink)}
+#track{flex:1;display:flex;gap:5px;align-items:center;justify-content:center}
+#track i{flex:1;max-width:46px;height:14px;border-radius:7px;background:#ffffff40}#track i.ok{background:var(--gold)}
+#track svg{width:34px;height:34px;flex:none}
+#gap{font-size:20px;white-space:nowrap}#gap.near{background:var(--red);border-radius:10px;padding:2px 10px}
+#play .scene{--b:min(22vh,24vw)}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(5px,1vh,10px);padding:clamp(8px,1.4vh,14px);background:#a9cbd9;max-height:100%}
+.door{padding:0;min-height:0;border-radius:10px;overflow:hidden;position:relative;background:var(--c);color:#fff;border:solid var(--snow);border-width:clamp(6px,1.3vh,12px) 5px 0;box-shadow:inset 0 0 0 4px #0002;font-size:clamp(20px,4.6vh,40px);font-weight:600}
+.door::before{content:"";position:absolute;right:9%;top:46%;width:clamp(8px,1.6vh,13px);aspect-ratio:1;border-radius:50%;background:var(--gold)}
+.door::after{content:"";position:absolute;inset:14% 12% 12%;border:3px solid #ffffff40;border-radius:6px}
+.door:hover:not(:disabled){filter:brightness(1.12)}
+.door:disabled{background:#244f56;cursor:default;box-shadow:none}.door:disabled::before,.door:disabled::after{display:none}
+.door svg{height:62%;display:block;margin:auto}
+@media(max-width:600px){.top{flex-wrap:wrap}#track{order:3;flex-basis:100%}#play{grid-template-rows:auto 26% minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.zip,.wobble{animation:none}}
+</style></head><body>
+
+<main id="setup">
+  <div class="scene" data-scene><a class="home" href="index.html">All games</a><h1>Class Escape</h1></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>Which words?</h2><div class="opts" id="by"></div>
+      <div id="lessonbox"><div class="lessons" id="lessons"></div><div class="row" id="mix"></div></div>
+      <div class="lines" id="skills"></div>
+      <details><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
+    <section id="kbox"><h2>What will the class do?</h2><div class="opts" id="kinds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div></section>
+    <div class="two">
+      <section><h2>How fast is the snowball?</h2><div class="opts" id="speed"></div></section>
+      <section><h2>Whose voice?</h2><div class="opts" id="voice"></div></section>
+    </div>
+    <section><h2>Correct answers to reach the cabin</h2><div class="row" id="goal"></div></section>
+  </div></div>
+  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Start the escape</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="top"><button id="quit">Stop</button><button id="pause">Pause</button><button id="full">Full screen</button><div id="track" role="img"></div><span id="gap"></span></div>
+  <div class="scene" data-scene id="hill"><div class="pop" id="pop"></div></div>
+  <div id="board"></div>
+  <div id="ask" hidden></div>
+</main>
+
+<main id="end" hidden>
+  <div class="scene" id="endscene" data-scene><h1 id="endt" tabindex="-1"></h1></div>
+  <div class="panel"><div class="wrap">
+    <p id="endp" style="font-size:22px"></p>
+    <section id="okbox"><h2>Words you know</h2><ul class="words" id="okw"></ul></section>
+    <section id="agbox"><h2>Practice these again</h2><ul class="words again" id="agw"></ul></section>
+    <div class="steps" style="justify-content:flex-start"><button class="big" id="dig">Dig out and keep going</button><button class="big" id="again">New escape</button><button id="change">Change words</button></div>
+  </div></div>
+</main>
+
+<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="bits.js"></script><script src="picker.js"></script><script src="doors.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+
+/* art */
+const PEAKS = `<svg class="peaks" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="250" cy="120" r="52" fill="#fff6df"/>
+<path d="M-20 300L190 120l90 80 130-150 190 200 110-110 160 130 130-170 260 220v80H-20z" fill="#5a8f9e"/><path d="M190 120l-52 46 34-8 22 22 20-18 34 4zM410 50l-64 74 36-12 30 28 28-26 48 14zM990 100l-56 73 34-10 26 22 24-24 42 6z" fill="#f7fcff"/>
+<path d="M-20 330q180-90 380-40t400-20 460 10v120H-20z" fill="#9fc9d6"/></svg>`;
+const TREE = (c, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160"><g><path d="M60 156v-16h12v16z" fill="#6b4630"/><path d="M66 10l40 60H88l32 72H12l32-72H26z" fill="${c}"/><path d="M66 10l22 33-22 8-22-8zM44 70l-14 31 36 8 36-8-14-31z" fill="#f7fcff"/><path d="M266 156v-12h10v12z" fill="#6b4630"/><path d="M271 60l28 40h-12l22 46h-76l22-46h-12z" fill="${d}"/><path d="M271 60l15 22-15 6-15-6z" fill="#f7fcff"/><path d="M446 156v-16h12v16z" fill="#6b4630"/><path d="M452 26l36 54h-16l28 62h-96l28-62h-16z" fill="${d}"/><path d="M452 26l20 30-20 7-20-7z" fill="#f7fcff"/></g></svg>`)}")`;
+const BALL = `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="spin"><circle cx="100" cy="100" r="96" fill="#f7fcff"/><path d="M100 196a96 96 0 0 0 90-128q-14 92-128 120 18 8 38 8z" fill="#bcd8e5"/><path d="M34 74q20-34 56-40M150 150q-20 20-46 20M30 120q8 24 28 36" fill="none" stroke="#a9cbd9" stroke-width="7" stroke-linecap="round"/><path d="M12 60L-14 34m12 12l-16 4M176 40l26-20m-12 8l2-16" stroke="#6b4630" stroke-width="8" stroke-linecap="round"/></g>
+<g><path d="M58 70l34 16M146 70l-34 16" stroke="#12403c" stroke-width="10" stroke-linecap="round"/><circle cx="80" cy="98" r="9" fill="#12403c"/><circle cx="126" cy="98" r="9" fill="#12403c"/><path d="M66 128q36-20 74 0-4 30-37 30t-37-30z" fill="#12403c"/><path d="M78 125l8 14 9-17zM112 122l9 17 8-14z" fill="#fff"/></g></svg>`;
+const KID = (x, coat, hat, skin) => `<g transform="translate(${x})"><path d="M-22 92q0-38 22-38t22 38z" fill="${coat}"/><circle cy="38" r="20" fill="${skin}"/><path d="M-21 34q0-26 21-26t21 26z" fill="${hat}"/><rect x="-24" y="28" width="48" height="10" rx="5" fill="#f7fcff"/><circle cy="6" r="7" fill="#f7fcff"/><circle cx="5" cy="45" r="2.6" fill="#12403c"/><circle cx="15" cy="45" r="2.6" fill="#12403c"/><path d="M5 51q5 5 10 0" stroke="#12403c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M-20 58q20 10 40 0l-34 8-24-4z" fill="${hat}"/></g>`;
+const SLED = `<svg viewBox="0 0 250 150" aria-hidden="true">${KID(60,'#1b6fb8','#ffc93c','#f3c39b')}${KID(118,'#1d6b5b','#cf2f45','#a86b45')}${KID(176,'#ffc93c','#1d6b5b','#f6d3b3')}<path d="M18 88h196q24 0 28-26" fill="none" stroke="#931c2e" stroke-width="10" stroke-linecap="round"/><path d="M14 84h206v26H28q-14 0-14-14z" fill="#cf2f45"/><path d="M50 110v22M190 110v22" stroke="#6b4630" stroke-width="8"/><path d="M14 134h206q26 0 26-26" fill="none" stroke="#6b4630" stroke-width="8" stroke-linecap="round"/></svg>`;
+const CABIN = `<svg viewBox="0 0 260 200" aria-hidden="true"><path d="M178 60V14h28v66z" fill="#8a5a3c"/><path d="M172 6h40v14h-40z" fill="#f7fcff"/><path d="M36 90h188v110H36z" fill="#8a5a3c"/><path d="M36 112h188M36 136h188M36 160h188M36 184h188" stroke="#6b4630" stroke-width="4"/><path d="M130 14L6 104h248z" fill="#f7fcff"/><path d="M130 50l-86 60h172z" fill="#6b4630"/><rect x="106" y="126" width="48" height="74" rx="4" fill="#cf2f45"/><circle cx="144" cy="166" r="4" fill="#ffc93c"/><g fill="#ffdf7a" stroke="#f7fcff" stroke-width="5"><rect x="54" y="126" width="36" height="34"/><rect x="170" y="126" width="36" height="34"/></g></svg>`;
+const STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 12 13 1-10 8 3 13-11-7-11 7 3-13L2 16l13-1z" fill="#ffc93c"/></svg>', DRIFT = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 36q2-14 12-14 4-10 13-5 9 3 11 19z" fill="#f7fcff"/></svg>';
+document.querySelectorAll('[data-scene]').forEach(e => e.insertAdjacentHTML('afterbegin', `${PEAKS}<div class="trees back"></div><div class="slope"></div><div class="ball">${BALL}</div><div class="sled"><div class="lean">${SLED}</div></div><div class="trees front"></div>`));
+document.querySelectorAll('.trees.back').forEach(e => e.style.backgroundImage = TREE('#2b7f6d', '#3f9580'));
+document.querySelectorAll('.trees.front').forEach(e => e.style.backgroundImage = TREE('#12403c', '#1d6b5b'));
+$('setup').querySelector('.ball').style.left = '24%';
+
+/* setup */
+const SPEED = [['slow','Gentle','Plenty of time to sound out words.'],['mid','Normal','About 20 seconds a door.'],['fast','Fast','For words the class knows well.'],['off','No clock','It only moves when a word is missed.']];
+const RATE = { slow: .5, mid: 1, fast: 1.7, off: 0 }, BOOST = 22, SLIP = 12;
+const S = { by: 'lesson', lesson: 2, mix: false, skills: ['2.1'], off: [], kinds: ['read','spell','miss'], speed: 'mid', voice: 'teacher', goal: 12 };
+const D = Doors({ S, key: 'class-escape', gifts: { rocket: [3, 'Rocket sled! A correct answer counts twice.'], freeze: [3, 'Warm sun! A correct answer stops the snowball for 20 seconds.'] },
+  icons: { ok: STAR, no: DRIFT }, canOpen: () => !G.pause, judged, setup() {
+    $('speed').innerHTML = SPEED.map(([v, t, d]) => `<button data-v="${v}" aria-pressed="${S.speed === v}">${t}<small>${d}</small></button>`).join(''); $('goal').innerHTML = [8, 12, 16, 20].map(n => `<button data-v="${n}" aria-pressed="${S.goal === n}">${n}</button>`).join('');
+  } });
+D.on('speed', v => S.speed = v); D.on('goal', v => S.goal = +v);
+
+/* game */
+let G = null, raf = 0;
+const hill = $('hill'), ball = hill.querySelector('.ball'), spin = hill.querySelector('.spin'), lean = hill.querySelector('.lean'), sled = hill.querySelector('.sled'), back = hill.querySelector('.back'), front = hill.querySelector('.front');
+spin.style.transformOrigin = '100px 100px';
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function begin() {
+  G = { done: 0, gap: 80, seen: 80, pause: false, freeze: 0, x: 0 };
+  $('pause').textContent = 'Pause'; D.start(); D.show('play'); hud(); run();
+}
+function run() { cancelAnimationFrame(raf); let t = performance.now(); const step = n => { frame(Math.max(0, Math.min((n - t) / 1000, .1))); t = n; if (D.phase !== 'over') raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
+const ticking = () => !G.pause && (D.phase === 'doors' || D.phase === 'ask');
+function frame(dt) {
+  if (G.pause) return;
+  if (ticking()) { if (G.freeze > 0) G.freeze -= dt; else G.gap -= RATE[S.speed] * dt; }
+  G.seen += (G.gap - G.seen) * Math.min(1, dt * 3); G.x += dt * 90;
+  ball.style.left = 50 - Math.max(0, G.seen) * .43 + '%';
+  if (!calm) { spin.style.transform = `rotate(${G.x * 1.6}deg)`; back.style.backgroundPositionX = -G.x * .7 + 'px'; front.style.backgroundPositionX = -G.x * 2.4 + 'px'; }
+  gap(); if (G.gap <= 0) finish(false);
+}
+function gap() { const m = Math.max(0, Math.ceil(G.gap)), near = m <= 25, t = G.freeze > 0 ? 'Snowball stuck!' : near ? `Hurry! ${m} m` : `${m} m ahead`; if ($('gap').textContent !== t) { $('gap').textContent = t; $('gap').className = near && G.freeze <= 0 ? 'near' : ''; } }
+function hud() {
+  $('track').innerHTML = Array.from({ length: S.goal }, (_, i) => `<i class="${i < G.done ? 'ok' : ''}"></i>`).join('') + CABIN;
+  $('track').setAttribute('aria-label', `${G.done} of ${S.goal} correct answers`); gap();
+}
+const pop = t => { $('pop').textContent = t; $('pop').classList.remove('on'); $('pop').offsetWidth; $('pop').classList.add('on'); };
+const bump = (e, c) => { e.classList.remove('zip', 'wobble'); e.offsetWidth; e.classList.add(c); };
+function judged(ok, g) {
+  if (ok) { const n = g === 'rocket' ? 2 : 1; G.done += n; G.gap = Math.min(100, G.gap + BOOST * n); if (g === 'freeze') G.freeze = 20; bump(lean, 'zip'); pop(n > 1 ? 'Double boost!' : 'Whoosh!'); }
+  else { G.gap -= SLIP; bump(sled, 'wobble'); pop('Bump!'); }
+  hud(); const won = G.done >= S.goal, end = won || G.gap <= 0; if (end) finish(won); return end;
+}
+function finish(won) {
+  D.phase = 'over'; cancelAnimationFrame(raf); won ? Sound.fx.good() : Sound.fx.bad();
+  const sc = $('endscene');
+  sc.querySelector('.cabin')?.remove(); sc.querySelector('.ball').style.left = won ? '9%' : '57%'; sc.querySelector('.sled').style.left = won ? '46%' : '66%';
+  if (won) sc.insertAdjacentHTML('beforeend', CABIN.replace('<svg', '<svg class="cabin"'));
+  $('endt').textContent = won ? 'You made it to the cabin!' : 'Snowed in!';
+  $('endp').textContent = won ? `Your class escaped with ${Math.ceil(G.gap)} m to spare.` : `The snowball caught you after ${G.done} of ${S.goal} correct answers. You can dig out and keep your place.`;
+  D.results();
+  $('dig').hidden = won; $('again').classList.toggle('big', won); D.show('end'); $('endt').focus({ preventScroll: true });
+}
+$('start').onclick = $('again').onclick = () => begin();
+$('dig').onclick = () => { G.gap = G.seen = 60; D.board(); D.show('play'); hud(); run(); };
+$('pause').onclick = () => { G.pause = !G.pause; $('pause').textContent = G.pause ? 'Keep going' : 'Pause'; };
+$('quit').onclick = $('change').onclick = () => { cancelAnimationFrame(raf); D.quit(); };
+$('full').onclick = D.full;
+}
+</script></body></html>

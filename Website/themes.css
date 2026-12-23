@@ -1,0 +1,55 @@
+/* The worlds. themes.js puts data-theme on <html>; with no theme, every game keeps its own look.
+   Vowels stay red (--red) and consonants blue (--blue) in every world: the color teaches. */
+html[data-theme]{--paper:var(--snow);--sun:var(--gold);--sky:var(--shade);--edge:var(--ink);--title:#fff;--soft:auto}
+html[data-theme=monster]{--ink:#12304d;--snow:#f7fcff;--shade:#cfeaf7;--btn:#dff2fb;--red:#d92f3d;--deep:#97202b;--blue:#1668b8;--gold:#ffd23f;--pine:#1f7a43;--board:#8bd65f;--frame:#f7fcff;--shut:#2d6b3a;--water:#1b8fc4;--bank:#6cc64c;--ground:#6cc64c;--title:#ffd23f;--pic:url(worlds/monster.svg);--land:url(worlds/monster-land.svg);--f1:"Lilita One"}
+html[data-theme=wizard]{--ink:#241c44;--snow:#fbf5e6;--shade:#e6d8b8;--btn:#efe3c6;--red:#b3263e;--deep:#74152a;--blue:#2b5aa8;--gold:#ffc94d;--pine:#5b3a86;--board:#4a4380;--frame:#e6c98a;--shut:#241c44;--water:#35508a;--bank:#4d7a55;--ground:#211d42;--up:#141a46;--low:#a4648f;--title:#ffe3a0;--pic:url(worlds/wizard.svg);--land:url(worlds/wizard-land.svg);--f1:"Berkshire Swash"}
+html[data-theme=kpop]{--ink:#2b0f5c;--snow:#fff7fc;--shade:#f3d3ea;--btn:#fbe0f1;--red:#d81f5f;--deep:#8f1040;--blue:#2456c8;--gold:#ffe046;--pine:#7a2bb8;--board:#c66be0;--frame:#fff;--shut:#41208a;--water:#8a2fb0;--bank:#ff8fc8;--ground:#5b2aa0;--up:#2b0f5c;--low:#ff5fa8;--title:#fff;--edge:#b01670;--pic:url(worlds/kpop.svg);--land:url(worlds/kpop-land.svg);--f1:"Righteous"}
+html[data-theme=island]{--ink:#4a3524;--snow:#fffbec;--shade:#ead9b0;--btn:#f3e8c6;--red:#d1402f;--deep:#932a1e;--blue:#1f72b0;--gold:#ffd04a;--pine:#1f7a6e;--board:#8edbb8;--frame:#fff6dc;--shut:#3a8a6c;--water:#35b9c9;--bank:#7ed36a;--ground:#a5e27a;--title:#fffbec;--edge:#1f7a6e;--pic:url(worlds/island.svg);--land:url(worlds/island-land.svg);--f1:"Baloo 2"}
+html[data-theme=cave]{--ink:#241a4a;--snow:#faf6ff;--shade:#ddcdf0;--btn:#ebdff8;--red:#c42a55;--deep:#7d1836;--blue:#2a62b8;--gold:#f7bf4f;--pine:#7a3fa8;--board:#2f7f92;--frame:#d9b5f3;--shut:#1c2048;--water:#1f7f92;--bank:#8a6fb8;--ground:#1d5f74;--up:#10122e;--low:#4a3f8c;--title:#fff0d0;--pic:url(worlds/cave.png);--land:url(worlds/cave-land.png)}
+html[data-theme=dragon]{--ink:#351546;--snow:#fff7ee;--shade:#f3d5c0;--btn:#fbe4d2;--red:#c4302b;--deep:#7d1a1c;--blue:#2d5cad;--gold:#ffc24a;--pine:#8c2f6b;--board:#8c3f70;--frame:#ffd9a0;--shut:#351546;--water:#a03f62;--bank:#6e4a7c;--ground:#271036;--up:#3a1c63;--low:#f0745c;--title:#ffe3a0;--pic:url(worlds/dragon.png);--land:url(worlds/dragon-land.png)}
+html[data-theme=city]{--ink:#171a45;--snow:#f6f7ff;--shade:#cfd4f0;--btn:#e2e6fa;--red:#c92f56;--deep:#821a36;--blue:#2359b8;--gold:#ffc56b;--pine:#6a3fa0;--board:#4a5299;--frame:#ffe0a8;--shut:#171a45;--water:#26408a;--bank:#5b66b0;--ground:#1b2a5e;--up:#11143a;--low:#8a5a9c;--title:#ffe9c0;--pic:url(worlds/city.png);--land:url(worlds/city-land.png)}
+html:is([data-theme=cave],[data-theme=dragon],[data-theme=city]){--f1:"Pixelify Sans";--soft:pixelated}
+
+/* scenery */
+html[data-theme] :is(.scene,.hall){background:var(--pic) 50% 100%/cover;image-rendering:var(--soft)}
+html[data-theme] .scene>:is(.land,.peaks){display:none}
+html[data-theme] .scene:has(>.slope){background-position:50% 55%}
+html[data-theme] .team{opacity:1}
+html[data-theme] #teams .team:not(.now){filter:brightness(.82)}
+html[data-theme] .beam{background:var(--ink)}
+html[data-theme] .river{background-color:var(--water)}
+/* Rocket Blast: the world below, its sky above. Stars only in the night worlds */
+html[data-theme=monster]{--up:#1296dc;--low:#c9f4f7}html[data-theme=island]{--up:#3fb9d6;--low:#dcf8e8}
+html[data-theme] .space{background:var(--land) 50% 100%/max(100%,900px) auto no-repeat,linear-gradient(var(--up),var(--low));image-rendering:var(--soft)}
+html:is([data-theme=monster],[data-theme=island]) .space::before{display:none}
+/* Snake: the maze is a plain board, so letters stay easy to read, with the world around it */
+html[data-theme] #yard{background:var(--pic) 50% 100%/cover;image-rendering:var(--soft)}
+html[data-theme] #maze{background:var(--floor);border-radius:4px;box-shadow:0 0 0 calc(var(--z)*.1) var(--floor)}
+html[data-theme] .ground{background:var(--ground);border-color:var(--ground)}
+html[data-theme] .ground::before{content:"";position:absolute;left:8%;right:8%;bottom:100%;aspect-ratio:3;background:var(--land) 50% 100%/100% auto no-repeat;image-rendering:var(--soft)}
+html:is([data-theme=wizard],[data-theme=kpop],[data-theme=cave],[data-theme=dragon],[data-theme=city]) .sky:not(.night){background:linear-gradient(var(--up),var(--low))}
+html[data-theme] :is(.scene,.hall,.sky,.river,.space) h1,html[data-theme] body>h1{font-family:var(--f1),Fredoka,sans-serif;color:var(--title);-webkit-text-stroke:.16em var(--edge);paint-order:stroke fill;letter-spacing:.01em}
+
+/* boards and buttons */
+html[data-theme] #board{background:var(--board)}
+html[data-theme] .door{border-color:var(--frame)}
+html[data-theme] .door:disabled{background:var(--shut)}
+html[data-theme] .top{background:var(--ink)}
+html[data-theme] button[aria-pressed=false]{background:var(--btn)}
+html[data-theme] :is(.sky,.mark,.pop){color:var(--ink)}
+
+/* home page */
+body:has(>#worlds){grid-template-rows:auto auto 1fr}
+#worlds{padding:0 max(3vw,16px) 24px}
+#worlds h2{font-size:22px;margin:0 0 8px;text-align:center}
+#worlds div{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;max-width:1300px;margin:auto}
+#worlds button{font:inherit;font-size:17px;line-height:1.2;color:#17324d;background:#fff;border:4px solid #fff;border-radius:14px;padding:0 0 8px;display:grid;align-content:start;cursor:pointer;overflow:hidden}
+#worlds button[aria-pressed=true]{border-color:#17324d;background:#17324d;color:#fff}
+#worlds button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
+#worlds i{display:block;aspect-ratio:2;margin-bottom:8px;background:50% 100%/cover}
+#worlds .own{background:linear-gradient(90deg,#8fdcf0 25%,#f7a072 0 50%,#e9b872 0 75%,#1794a5 0)}
+#worlds .monster{background-image:url(worlds/monster.svg);background-position:22% 100%}#worlds .wizard{background-image:url(worlds/wizard.svg)}
+#worlds .kpop{background-image:url(worlds/kpop.svg)}#worlds .island{background-image:url(worlds/island.svg);background-position:62% 100%}
+#worlds .cave{background-image:url(worlds/cave.png);background-position:78% 100%}#worlds .dragon{background-image:url(worlds/dragon.png);background-position:62% 0}#worlds .city{background-image:url(worlds/city.png);background-position:82% 0}
+html[data-theme] body:has(>#worlds){background:var(--shade);color:var(--ink)}
+html[data-theme] body:has(>#worlds)>h1{background:var(--pic) 50% 100%/cover;image-rendering:var(--soft);padding:24px 16px clamp(110px,17vw,230px);margin-bottom:20px}

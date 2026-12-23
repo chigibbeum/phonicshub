@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Frog Hop</title>
+<meta name="claude:search" content="Frog Hop, a phonics river-crossing game. A frog hops across moving logs to spell words, follow ABC order, or sort vowels and consonants. The row stops when the frog lands, and a wrong log sinks without sending the frog back. Works with a keyboard or by tapping. Bright illustrated jungle river.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="solo.css">
+<style>
+:root{color-scheme:light;--ink:#123524;--snow:#f7fbea;--shade:#cfe0ae;--btn:#dfedc2;--red:#c8372d;--deep:#86211b;--blue:#1b6fb8;--gold:#ffc93c;--pine:#1c6b3a;--bank:#6dbb4a;--wood:#8a5230}
+/* river */
+.river{position:relative;overflow:hidden;background:#1794a5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cpath d='M20 30q15-10 30 0t30 0M140 85q15-10 30 0t30 0M150 20q10-7 20 0M40 100q10-7 20 0' stroke='%2345b5c0' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+.bank{position:absolute;left:0;right:0;background:var(--bank) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='90'%3E%3Cpath d='M30 40l-6-16M30 40l0-20M30 40l7-15M190 74l-6-16M190 74v-20M190 74l7-15' stroke='%23418a35' stroke-width='4' stroke-linecap='round'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='106' cy='26' r='5'/%3E%3Ccircle cx='116' cy='26' r='5'/%3E%3Ccircle cx='111' cy='20' r='5'/%3E%3Ccircle cx='111' cy='32' r='5'/%3E%3C/g%3E%3Ccircle cx='111' cy='26' r='4' fill='%23ffc93c'/%3E%3C/svg%3E")}
+.bank.b{bottom:0;border-top:8px solid #e3cf8f}.bank.t{top:0;border-bottom:8px solid #e3cf8f}
+.log{position:absolute;left:0;top:0;min-height:0;padding:0;border-radius:999px;background:linear-gradient(#a96a40,var(--wood) 45%,#6b3d22);color:#fff;font:700 40px/1 Andika,"Comic Sans MS",sans-serif;display:grid;place-items:center;box-shadow:inset -10px 0 0 #e8c38f,0 6px 0 #0d6f7d;cursor:default;will-change:transform}
+.next .log{cursor:pointer}.log span{transition:opacity .2s}
+.lane .log{transition:opacity .4s}
+.lane.done .log:not(.got),.lane .log.sunk{opacity:0;pointer-events:none}
+.log.got{background:var(--gold);color:var(--ink);box-shadow:0 6px 0 #0d6f7d}
+.frog{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;z-index:3}
+.frog svg,.hero .frog svg{display:block;width:100%;height:100%;overflow:visible}
+.ring{position:absolute;left:0;top:0;border:6px solid #fff;border-radius:50%;opacity:0;pointer-events:none}
+.ring.on{animation:ring .55s}@keyframes ring{0%{opacity:1;scale:.3}100%{opacity:0;scale:1.3}}
+/* setup and end */
+.hero{height:clamp(270px,38vw,390px)}
+.hero h1{position:absolute;z-index:2;left:0;right:0;bottom:20px;text-align:center;padding:0 16px}
+.hero .bank.b{height:112px}.hero .bank.t{height:52px}
+.hero .logs{position:absolute;left:0;right:0;top:52px;bottom:112px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,26px);padding:0 12px}
+.hero .log{position:relative;flex:0 1 170px;height:clamp(60px,9vw,92px);font-size:clamp(34px,6vw,62px)}
+.hero .frog{position:relative;flex:0 0 clamp(78px,12vw,124px);height:clamp(78px,12vw,124px)}
+#river{touch-action:manipulation;user-select:none;outline-offset:-6px}
+@media(prefers-reduced-motion:reduce){.ring.on{animation:none}.lane .log{transition:none}}
+</style></head><body>
+
+<main id="setup">
+  <div class="river hero"><div class="bank t"></div><a class="home" href="index.html">All games</a><div class="logs" aria-hidden="true" id="demo"></div><div class="bank b"></div><h1>Frog Hop</h1></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>What will students do?</h2><div class="opts fit" id="mode"></div></section>
+    <section id="wbox"><h2>Which words?</h2><div class="opts" id="by"></div>
+      <div id="lessonbox"><div class="lessons" id="lessons"></div><div class="row" id="mix"></div></div>
+      <div class="lines" id="skills"></div>
+      <details><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
+    <section id="cbox"><h2>How do they know the word?</h2><div class="opts fit" id="clue"></div></section>
+    <section id="abox"><h2>Which letters?</h2><div class="row" id="caps"></div></section>
+    <div class="two">
+      <section><h2>How fast are the logs?</h2><div class="row" id="speed"></div></section>
+      <section id="nbox"><h2>How many words?</h2><div class="row" id="n"></div></section>
+    </div>
+    <section id="vbox"><h2>Whose voice?</h2><div class="opts fit" id="voice"></div></section>
+    <section><h2>How to play</h2><p>Wait until the right log is above the frog, then press the up arrow or space. Use left and right to move on the grass. On a touch screen, tap the log.</p></section>
+  </div></div>
+  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Start hopping</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="top"><button id="quit">Stop</button><button id="full">Full screen</button><div id="dots" role="img"></div></div>
+  <div id="sign"></div>
+  <div class="river" id="river" tabindex="0" role="application" aria-label="River. Up arrow or space to hop, left and right to move.">
+    <div class="bank t" id="bt"></div><div class="bank b" id="bb"></div><div id="lanes"></div><div class="ring" id="ring"></div><div class="frog" id="frog"></div>
+    <button class="big" id="next" hidden>Next river</button>
+  </div>
+</main>
+
+<main id="end" hidden>
+  <div class="river hero"><div class="bank t"></div><div class="logs" aria-hidden="true" id="demo2"></div><div class="bank b"></div><h1 id="endt" tabindex="-1"></h1></div>
+  <div class="panel"><div class="wrap">
+    <section id="okbox"><h2 id="okh"></h2><ul class="words" id="okw"></ul></section>
+    <section id="agbox"><h2>Practice these again</h2><ul class="words again" id="agw"></ul></section>
+    <div class="steps" style="justify-content:flex-start"><button class="big" id="again">Play again</button><button id="retry">Only the practice words</button><button id="change">Change the game</button></div>
+  </div></div>
+</main>
+
+<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="bits.js"></script><script src="picker.js"></script><script src="solo.js"></script>
+<script>
+{
+const S = { mode: 'spell', by: 'lesson', lesson: 2, mix: false, skills: ['2.1'], off: [], clue: 'hear', caps: 'small', speed: 'slow', n: 8, voice: 'computer' };
+const SPEED = { slow: .8, medium: 1.3, fast: 2 };
+const { $, rnd, shuffle, words, again, VOW, CON, ABC, FIVES, cased, wrongParts, sign: draw, dots, show, results, quit, full } = Solo({ S, key: 'frog-hop', see: a => seen(a),
+  modes: [['spell', 'Spell the word', 'Hop on the letters in order.'], ['abc', 'ABC order', 'Cross five rivers from A to Z.'], ['vc', 'Vowels or consonants', 'Hop only on the kind the sign asks for.']],
+  counts: { abc: '26 letters, 5 rivers', vc: '6 rivers' } });
+const FROG = `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3f9a2f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M30 70L10 62l4 28M70 70l20-8-4 28M32 42L14 34l2-20M68 42l18-8-2-20"/></g><ellipse cx="50" cy="55" rx="28" ry="35" fill="#7ed348"/><path d="M50 40v42M38 46q-4 16 2 32M62 46q4 16-2 32" stroke="#3f9a2f" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="34" cy="26" r="12" fill="#7ed348"/><circle cx="66" cy="26" r="12" fill="#7ed348"/><circle cx="34" cy="24" r="8" fill="#fff"/><circle cx="66" cy="24" r="8" fill="#fff"/><circle cx="35" cy="21" r="4.5" fill="#123524"/><circle cx="65" cy="21" r="4.5" fill="#123524"/></svg>`;
+$('frog').innerHTML = FROG;
+$('demo').innerHTML = $('demo2').innerHTML = `<div class="log">f</div><div class="log">r</div><div class="frog">${FROG}</div><div class="log">g</div>`;
+
+/* rivers: each one is a list of lanes; a lane has right logs and wrong logs */
+function rivers(pool) {
+  if (S.mode === 'spell') return pool.map(x => ({ x, lanes: x.c.map((c, i) => ({ ok: [c[0]], no: wrongParts(x, i), s: c[1] })) }));
+  if (S.mode === 'abc') return FIVES.map(([a, b]) => ({ from: a, lanes: ABC.slice(a, b).map((l, i) => {
+    const n = a + i, near = [ABC[n + 1], ABC[n - 1]].filter(Boolean);
+    return { ok: [cased(l)], no: [...near, ...shuffle(ABC.filter(m => m !== l && !near.includes(m)))].slice(0, 3).map(cased) }; }) }));
+  return [0, 1, 0, 1, 0, 1].map(k => { const [y, n] = k ? [CON, VOW] : [VOW, CON]; return { con: k, lanes: Array.from({ length: 5 }, () => ({ ok: shuffle(y).slice(0, 2).map(cased), no: shuffle(n).slice(0, 3).map(cased) })) }; });
+}
+
+/* game: phase is look, ready, hop, won or over */
+let G = { phase: 'over' }; const keys = {};
+function begin(pool = words()) {
+  G = { list: rivers(pool), r: 0, ok: new Set(), miss: new Set(), res: [], phase: 'over' };
+  show('play'); river(); $('river').focus({ preventScroll: true });
+}
+function river() {
+  const R = G.R = G.list[G.r]; clearTimeout(G.timer);
+  Object.assign(G, { i: 0, fx: .5, miss1: false, anim: null, got: [], rows: [] }); $('next').hidden = true;
+  $('lanes').innerHTML = R.lanes.map((l, i) => `<div class="lane" data-r="${i}"></div>`).join('');
+  R.lanes.forEach((l, i) => {
+    const o = shuffle(l.ok), d = shuffle(l.no), set = [o[0], d[0], o[1] || o[0], d[1], d[2]].filter(Boolean), n = Math.max(set.length, 7), el = $('lanes').children[i];
+    el.innerHTML = Array.from({ length: n }, (_, k) => `<button class="log" tabindex="-1" data-k="${k}" data-t="${set[k % set.length]}"><span>${set[k % set.length]}</span></button>`).join('');
+    G.rows.push({ el, logs: [...el.children], len: Math.max(...set.map(t => t.length)), off: null, seed: Math.random(), v: (i % 2 ? -1 : 1) * (.88 + Math.random() * .24), frozen: false });
+  });
+  dots(G.r, G.list.length, 'River');
+  G.phase = R.x && S.clue === 'look' ? 'look' : 'ready'; sign(); layout(); mark();
+  if (G.phase === 'look') G.timer = setTimeout(() => { G.phase = 'ready'; sign(); }, 3000);
+  if (R.x) Sound.word(R.x.w, S.voice);
+}
+function sign(note) {
+  const R = G.R, x = R.x, all = G.phase === 'look' || G.peek || G.phase === 'won';
+  const text = note || (G.phase === 'won' ? 'Across!' : G.phase === 'look' ? 'Look at the word.' : x ? 'Spell the word.' : S.mode === 'abc' ? (G.i + R.from ? 'What comes next?' : 'Start with the first letter.') : R.con ? 'Hop on the consonants.' : 'Hop on the vowels.');
+  draw({ x, got: G.got, n: R.lanes.length, all, old: S.mode === 'abc' && R.from ? cased(ABC[R.from - 1]) : '', text });
+}
+function seen(a) {
+  if (a === 'hear') Sound.word(G.R.x.w, S.voice);
+  else { const R = G.R; G.peek = true; sign(); setTimeout(() => { G.peek = false; if (G.R === R && G.phase !== 'over') sign(); }, 2500); }
+  $('river').focus({ preventScroll: true });
+}
+const mark = () => G.rows.forEach((r, i) => { r.el.classList.toggle('next', i === G.i); });
+
+/* places, in pixels. Row -1 is the grass at the bottom, row n the grass at the top */
+const mod = (a, b) => ((a % b) + b) % b;
+const rowY = i => G.H - G.h * (i + 1.5);
+const cx = (r, k) => mod(r.off + k * r.L / r.logs.length, r.L) - r.w / 2;
+function layout() {
+  if (!G.rows) return;
+  const el = $('river'), n = G.rows.length; G.W = el.clientWidth; G.H = el.clientHeight; if (!G.W) return;
+  G.h = Math.min(G.H / (Math.max(n, 4) + 2), 140);
+  $('bb').style.height = G.h + 'px'; $('bt').style.height = G.H - G.h * (n + 1) + 'px';
+  G.rows.forEach((r, i) => {
+    const L = r.L; r.w = G.h * (1.35 + .34 * (r.len - 1)); r.L = Math.max(G.W + r.w, r.logs.length * r.w * 1.45); r.off = r.off === null ? r.seed * r.L : r.off * r.L / L;
+    r.logs.forEach(b => { b.style.width = r.w + 'px'; b.style.height = G.h * .72 + 'px'; b.style.fontSize = G.h * .5 + 'px'; });
+  });
+  const f = G.h * .86; $('frog').style.width = $('frog').style.height = $('ring').style.width = $('ring').style.height = f + 'px';
+  // keep the frog on its log when the window changes size
+  if (G.phase === 'ready' && G.i > 0) { const r = G.rows[G.i - 1]; r.off += clampLog(r, r.on); G.fx = cx(r, r.on) / G.W; }
+}
+const clampLog = (r, k) => { const c = cx(r, k), m = r.w / 2 + 6; return Math.min(Math.max(c, m), G.W - m) - c; };
+addEventListener('resize', layout);
+
+function hop(k) {
+  if (G.phase !== 'ready') return;
+  const r = G.rows[G.i], x = G.fx * G.W; r.frozen = true;
+  if (k === undefined) { // the log above the frog, with a little help at the edges
+    k = r.logs.map((b, j) => [Math.abs(cx(r, j) - x), j]).filter(([d, j]) => d < r.w * .62 && !r.logs[j].classList.contains('sunk')).sort((a, b) => a[0] - b[0])[0]?.[1];
+  }
+  const y0 = rowY(G.i - 1), y1 = rowY(G.i); G.phase = 'hop'; Sound.fx.tap();
+  if (k === undefined) return move({ x0: x, y0, x1: x, y1, end: () => { splash(x, y1); back(r, x, x, y1, y0, 'Splash! Wait for a log.'); } });
+  const slide = clampLog(r, k), x1 = cx(r, k) + slide, t = r.logs[k].dataset.t, lane = G.R.lanes[G.i];
+  move({ x0: x, y0, x1, y1, r, slide, end: () => {
+    if (!lane.ok.includes(t)) {
+      G.miss1 = true; if (!G.R.x) G.miss.add(S.mode === 'abc' ? lane.ok[0] : t);
+      r.logs.forEach(b => b.dataset.t === t && b.classList.add('sunk')); splash(x1, y1); Sound.fx.bad();
+      return back(r, x1, x, y1, y0, `Not “${t}”. Try again.`);
+    }
+    r.on = k; r.el.classList.add('done'); r.logs[k].classList.add('got'); G.got.push(t); G.i++; G.fx = x1 / G.W;
+    if (!(lane.s && lane.s !== '-' && Sound.sound(lane.s, S.voice))) Sound.fx.join();
+    if (G.i < G.rows.length) { G.phase = 'ready'; sign(); mark(); return; }
+    move({ x0: x1, y0: y1, x1, y1: rowY(G.i), wait: 250, end: won });
+  } });
+}
+const back = (r, x0, x1, y0, y1, note) => move({ x0, y0, x1, y1, end: () => { r.frozen = false; G.phase = 'ready'; sign(note); } });
+const move = a => { G.anim = { t: -(a.wait || 0), dur: 230, ...a, last: 0 }; };
+function splash(x, y) { const s = $('ring'), f = G.h * .86; s.style.left = x - f / 2 + 'px'; s.style.top = y - f / 2 + 'px'; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); }
+function won() {
+  const x = G.R.x; G.phase = 'won'; G.at = performance.now(); Sound.fx.good();
+  G.res.push(!G.miss1); if (x) (G.miss1 ? G.miss : G.ok).add(x.w); else G.got.forEach(l => G.ok.add(l));
+  sign(); mark(); const R = G.R; if (x) setTimeout(() => { if (G.R === R && G.phase === 'won') Sound.word(x.w, S.voice); }, 450);
+  $('next').textContent = G.r + 1 < G.list.length ? 'Next river' : 'Finish'; $('next').hidden = false;
+}
+function next() { if (G.phase !== 'won' || performance.now() - G.at < 500) return; G.r++; if (G.r < G.list.length) { river(); $('river').focus({ preventScroll: true }); } else finish(); }
+function finish() {
+  G.phase = 'over'; results(`${G.list.length} river${G.list.length === 1 ? '' : 's'} crossed!`, G.ok, G.miss);
+}
+
+/* every frame */
+let was = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const ms = Math.min(now - was, 50); was = now;
+  if ($('play').hidden || !G.rows || !G.W) return;
+  if (G.phase === 'ready') {
+    const go = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+    if (go) { let a = G.h * .5, b = G.W - a; if (G.i) { const r = G.rows[G.i - 1], c = cx(r, r.on); a = Math.max(a, c - r.w * .4); b = Math.min(b, c + r.w * .4); } G.fx = Math.min(Math.max(G.fx * G.W + go * G.h * 4 * ms / 1000, a), b) / G.W; }
+  }
+  for (let i = 0; i < G.rows.length; i++) { const r = G.rows[i]; if (!r.frozen && G.phase !== 'look') r.off += r.v * SPEED[S.speed] * G.h * ms / 1000; }
+  let x = G.fx * G.W, y = rowY(G.i - 1), s = 1; const a = G.anim;
+  if (a) {
+    a.t += ms; const p = Math.min(Math.max(a.t / a.dur, 0), 1); x = a.x0 + (a.x1 - a.x0) * p; y = a.y0 + (a.y1 - a.y0) * p; s = 1 + Math.sin(p * Math.PI) * .3;
+    if (a.slide) { a.r.off += a.slide * (p - a.last); a.last = p; }
+    if (p === 1) { G.anim = null; a.end(); }
+  } else if (G.phase === 'won') y = rowY(G.rows.length);
+  G.rows.forEach((r, i) => { const t = rowY(i) - G.h * .36; r.logs.forEach((b, k) => b.style.transform = `translate(${cx(r, k) - r.w / 2}px,${t}px)`); });
+  const f = G.h * .43; $('frog').style.transform = `translate(${x - f}px,${y - f}px) scale(${s})`;
+}
+requestAnimationFrame(frame);
+
+/* controls */
+document.addEventListener('keydown', e => {
+  if ($('play').hidden) return; const hopKey = e.key === 'ArrowUp' || e.key === ' ';
+  if (e.target.closest('button') && e.key === ' ') return;
+  if (hopKey || e.key.startsWith('Arrow')) e.preventDefault(); keys[e.key] = true;
+  if (e.repeat) return; if (hopKey) G.phase === 'won' ? next() : hop(); else if (e.key === 'Enter' && !e.target.closest('button')) next();
+});
+document.addEventListener('keyup', e => keys[e.key] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+$('river').addEventListener('pointerdown', e => { const b = e.target.closest('.log'); if (b && +b.parentNode.dataset.r === G.i) hop(+b.dataset.k); });
+$('next').onclick = next;
+$('start').onclick = $('again').onclick = () => begin();
+$('retry').onclick = () => begin(again(G.miss));
+$('quit').onclick = $('change').onclick = () => { G.phase = 'over'; G.R = null; clearTimeout(G.timer); quit(); };
+$('full').onclick = () => { full(); $('river').focus({ preventScroll: true }); };
+}
+</script></body></html>

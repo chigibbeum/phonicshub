@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Word Train</title>
+<meta name="claude:search" content="Word Train, a phonics blending game. Students tap each train car to sound out its letters, join the cars into a word, then choose the matching picture or spoken word. A teacher picks the sounds and words, plays with one student or a whole class, and chooses the voice. Bright illustrated toy train by the sea.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#8fdcf0;--ink:#17324d;--red:#e4402f;--deep:#a82318;--blue:#1b6fb8;--sun:#ffd23f;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.45 Fredoka,"Comic Sans MS",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1{font-size:clamp(38px,7vw,64px);line-height:1;margin:0;font-weight:600}
+h2{font-size:22px;margin:0 0 10px;font-weight:600}
+p{margin:0}
+button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:#e3f0f7}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.big{background:var(--red);color:#fff;font-size:22px;min-height:58px;padding:10px 30px;box-shadow:0 5px 0 var(--deep)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.big:disabled{background:#8a99a5;box-shadow:none;cursor:default}
+.word,.car b,.picks button{font-family:Andika,"Comic Sans MS",sans-serif}
+
+/* scenery */
+.scene{position:relative;overflow:hidden;background:linear-gradient(#6fcdea,#d4f3f6 75%)}
+.scene>svg.land{position:absolute;inset:0;width:100%;height:100%}
+.track{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#8a5a3b 0 18px,transparent 18px 44px) 0 14px/auto 14px repeat-x,#d9b98a}
+.track:before{content:"";position:absolute;left:0;right:0;top:6px;height:7px;background:#5b6b78;border-bottom:2px solid #3d4a55}
+
+/* train */
+.train{--w:min(17vw,150px);--gap:calc(var(--w)*.2);position:absolute;bottom:38px;left:50%;display:flex;align-items:flex-end;gap:var(--gap);transform:translateX(-50%);transition:transform 1s cubic-bezier(.5,0,.4,1),gap .5s}
+.train.joined{--gap:3px}
+.train.out{transform:translateX(120vw)}
+.train.in{transform:translateX(-150vw);transition:none}
+.car{position:relative;width:var(--w);height:calc(var(--w)*1.02);background:none;border-radius:12px;padding:0;flex:none}
+.car b{position:absolute;inset:0 0 18%;display:grid;place-items:center;font-size:calc(var(--w)*.62);line-height:1;font-weight:700;color:#fff;background:var(--blue);border-radius:12px 12px 6px 6px;box-shadow:inset 0 -10px 0 #0003,inset 0 5px 0 #ffffff40}
+.car.vowel b{background:var(--red)}
+.car.quiet b{background:#fff;color:#64798a;box-shadow:inset 0 0 0 4px #9db4c3}
+.car:before,.car:after{content:"";position:absolute;bottom:0;width:28%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 28%,#26333d 32%);z-index:1}
+.car:before{left:12%}.car:after{right:12%}
+.car.next b{animation:nudge 1s infinite}
+.car.done b{outline:4px solid var(--sun)}
+.car.hop{animation:hop .4s}
+.arc{position:absolute;left:50%;width:calc(200% + 2*var(--gap));height:calc(var(--w)*.34);bottom:104%;border:5px dashed var(--red);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;opacity:0;transition:opacity .4s .3s}
+.joined .arc{opacity:1}
+.engine{width:calc(var(--w)*1.35);height:auto;flex:none;display:block}
+@keyframes nudge{50%{transform:translateY(-7px)}}
+@keyframes hop{40%{transform:translateY(-16px)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+
+/* setup */
+#end{min-height:100%;background:var(--paper)}
+#setup .scene,#end .scene{height:clamp(250px,38vw,380px)}
+#setup h1,#end h1{position:absolute;top:22px;left:0;right:0;text-align:center}
+#setup .train,#end .train{--w:min(15vw,112px)}
+.panel{background:var(--paper);padding:26px max(4vw,16px) 120px}
+.wrap{max-width:1080px;margin:auto;display:grid;gap:28px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;display:grid;padding:10px 16px}
+.opts small{font-size:15px;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>span{width:120px}
+[aria-pressed=true]{background:var(--blue);color:#fff}
+.lines{display:grid;gap:12px}
+summary{padding:10px 0;min-height:44px}
+#exact button[aria-pressed=false]{text-decoration:line-through;opacity:.75}
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--sun);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center}
+
+/* play */
+#play{height:100%;min-height:520px;display:grid;grid-template-rows:auto minmax(210px,1fr) auto;background:var(--sky)}
+.top{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--ink);color:#fff}
+.top button{color:var(--ink)}
+.dots{display:flex;flex:1;gap:5px;justify-content:center}
+.dots i{flex:0 1 26px;height:12px;border-radius:6px;background:#54697d}
+.dots .ok{background:var(--sun)}.dots .slow{background:#8fdcf0}.dots .now{background:#fff}
+.dock{background:var(--paper);padding:16px 16px 22px;min-height:310px;display:grid;gap:14px;justify-items:center;align-content:center;text-align:center}
+#say{font-size:clamp(20px,3vw,28px)}
+.picks{display:flex;gap:clamp(10px,3vw,28px);justify-content:center}
+.picks button{width:min(28vw,150px);height:min(28vw,150px);font-size:min(16vw,84px);line-height:1;background:#eaf6fb;box-shadow:0 5px 0 #b9d6e3;border-radius:22px;padding:0;display:grid;place-items:center}
+.picks button svg{width:50%}
+.picks .on{background:var(--sun)}
+.picks .bad{animation:shake .3s;opacity:.35}
+.picks .right{background:var(--sun);box-shadow:0 5px 0 #d2a400}
+.reveal{display:flex;align-items:center;gap:20px;font-size:clamp(44px,8vw,80px);line-height:1.1}
+.steps{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+
+/* end and voice */
+.sheet{min-height:100%;background:var(--paper);padding:30px max(4vw,16px) 60px}
+.words{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.words li{font:700 26px Andika,"Comic Sans MS",sans-serif;padding:4px 18px;border-radius:12px;background:var(--sun)}
+.words.again li{background:var(--sky)}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.recs div{display:flex;align-items:center;gap:8px;background:#eaf6fb;border-radius:14px;padding:8px 10px}
+.recs span{flex:1;line-height:1.2}.recs strong{font:700 24px Andika,"Comic Sans MS",sans-serif;display:block}.recs small{font-size:14px}
+.recs button{background:#fff;padding:6px 12px}.recs .live{background:var(--red);color:#fff}
+#micmsg{font-weight:600;color:var(--deep)}
+@media(max-width:600px){.row>span{width:100%}.car{border-radius:9px}}
+@media(max-height:640px){.dock{min-height:200px}.picks button{width:min(26vw,110px);height:min(26vw,110px);font-size:min(14vw,62px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+/* lesson picker */
+.home{position:absolute;z-index:3;left:16px;top:16px;background:#fff;color:var(--ink);border-radius:14px;padding:9px 16px;text-decoration:none}
+#by{margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:10px}
+.lessons button{text-align:left;line-height:1.25}.lessons small{display:block;font-size:14px}
+.lessons button[aria-pressed=true],#mix button[aria-pressed=true]{background:var(--blue);color:#fff}
+</style></head><body>
+
+<main id="setup">
+  <a class="home" href="index.html">All games</a>
+  <div class="scene" data-land><h1>Word Train</h1><div class="train joined" id="demo"></div><div class="track"></div></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>Which words?</h2><div class="opts" id="by"></div>
+      <div id="lessonbox"><div class="lessons" id="lessons"></div><div class="row" id="mix"></div></div>
+      <div class="lines" id="skills"></div>
+      <details id="more"><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
+    <div class="two">
+      <section><h2>Who is playing?</h2><div class="opts" id="who"></div></section>
+      <section><h2>Whose voice?</h2><div class="opts" id="voice"></div>
+        <p style="margin-top:10px"><button id="openrec">Record my voice</button></p></section>
+    </div>
+    <section><h2>How many words?</h2><div class="row" id="len"></div></section>
+  </div></div>
+  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Start the train</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="top"><button id="quit">Stop</button><div class="dots" id="dots" role="img"></div></div>
+  <div class="scene" data-land><div class="train" id="train"></div><div class="track"></div></div>
+  <div class="dock"><p id="say" role="status"></p><div id="act"></div></div>
+</main>
+
+<main id="end" hidden>
+  <div class="scene" data-land><h1 id="endt"></h1><div class="train joined" id="demo2"></div><div class="track"></div></div>
+  <div class="panel"><div class="wrap">
+  <section id="okbox"><h2 id="okh"></h2><ul class="words" id="okw"></ul></section>
+  <section id="agbox"><h2>Practice these again</h2><ul class="words again" id="agw"></ul></section>
+  <div class="steps" style="justify-content:flex-start"><button class="big" id="retry">Practice those words</button><button class="big" id="again">New ride</button><button id="change">Change words</button></div>
+</div></div></main>
+
+<main id="recs" class="sheet" hidden><div class="wrap">
+  <div><h1>Record my voice</h1><p style="margin-top:12px;max-width:62ch">Press Record, say the sound, then press Stop. Keep sounds short and clean: “mmm”, not “muh”. Recordings are saved in this browser on this computer.</p></div>
+  <p id="micmsg" role="alert" hidden></p>
+  <section><h2>Sounds</h2><div class="recs" id="rs"></div></section>
+  <section><h2>Whole words you have chosen</h2><p style="margin-bottom:10px">Optional. The computer reads any word you don’t record.</p><div class="recs" id="rw"></div></section>
+  <div class="steps" style="justify-content:flex-start"><button class="big" id="recdone">Done</button><button id="export">Save voice file</button></div>
+</div></main>
+
+<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="bits.js"></script><script src="picker.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), W = window.WORDS, byW = Object.fromEntries(W.map(x => [x.w, x]));
+const LAND = `<svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="1010" cy="85" r="46" fill="#ffd23f"/><g fill="#fff" opacity=".9"><path d="M120 110q8-34 44-30 20-34 56-14 34-6 38 26 24 2 22 18H112q-4 0 8 0z"/><path d="M720 70q6-24 32-22 16-24 42-10 26-4 28 20 16 2 16 12H716z"/></g>
+<rect y="215" width="1200" height="185" fill="#2f9fc6"/><path d="M0 236h1200M80 252h180M520 250h240M930 256h160" stroke="#8fdcf0" stroke-width="4" opacity=".6"/>
+<g><path d="M560 214h92l-14 22h-64z" fill="#e4402f"/><path d="M604 210v-62l40 54z" fill="#fff"/><path d="M598 210v-48l-28 42z" fill="#ffe9a3"/></g>
+<path d="M0 262q160-92 330-34 120 40 210 60v112H0z" fill="#58b368"/><path d="M0 262q160-92 330-34 60 20 110 36-220-60-440 40z" fill="#7ccb7c"/>
+<path d="M1200 236q-150-54-300 6-150 60-330 70v88h630z" fill="#3f9a5b"/><path d="M1200 236q-150-54-300 6-60 24-130 42 230-52 430-12z" fill="#62b96c"/>
+<g><path d="M984 226v-74h34v74z" fill="#fff"/><path d="M984 176h34v22h-34z" fill="#e4402f"/><path d="M1006 152h12v74h-12z" fill="#0002"/><path d="M980 152h42l-7-20h-28z" fill="#17324d"/><path d="M990 134h22l-11-16z" fill="#e4402f"/></g>
+<path d="M0 330q300-34 620-8t580-6v90H0z" fill="#8bd17c"/></svg>`;
+const ENGINE = `<svg class="engine" viewBox="0 0 200 160" aria-hidden="true"><circle cx="150" cy="16" r="11" fill="#fff"/><circle cx="130" cy="8" r="7" fill="#fff"/>
+<path d="M138 34h26l-5 34h-16z" fill="#17324d"/><rect x="134" y="28" width="34" height="10" rx="4" fill="#ffd23f"/>
+<rect x="70" y="62" width="112" height="62" rx="26" fill="#ffd23f"/><path d="M70 100h112q-2 24-26 24H70z" fill="#e0a800"/>
+<rect x="10" y="26" width="72" height="98" rx="8" fill="#e4402f"/><path d="M10 100h72v24H18q-8 0-8-8z" fill="#a82318"/><rect x="2" y="16" width="88" height="14" rx="6" fill="#17324d"/>
+<rect x="24" y="42" width="44" height="36" rx="6" fill="#d4f3f6"/><circle cx="118" cy="84" r="6" fill="#17324d"/><circle cx="152" cy="84" r="6" fill="#17324d"/><path d="M122 98q13 12 26 0" fill="none" stroke="#17324d" stroke-width="5" stroke-linecap="round"/>
+<path d="M176 120l22 24h-40z" fill="#17324d"/><g fill="#26333d"><circle cx="42" cy="132" r="27"/><circle cx="104" cy="140" r="19"/><circle cx="150" cy="140" r="19"/></g><g fill="#ffd23f"><circle cx="42" cy="132" r="10"/><circle cx="104" cy="140" r="7"/><circle cx="150" cy="140" r="7"/></g></svg>`;
+const EAR = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#17324d"/><path d="M32 17q6 7 0 14M37 11q11 13 0 26" fill="none" stroke="#e4402f" stroke-width="4" stroke-linecap="round"/></svg>`;
+document.querySelectorAll('[data-land]').forEach(e => e.insertAdjacentHTML('afterbegin', LAND));
+
+const WHO = [['one','One student','Reads the word, then picks the answer.'],['class','Whole class','Show it on the TV. The class reads aloud and you decide.']];
+const VOICE = [['teacher','Me, live','The game stays quiet. You say the sounds and words.'],['mine','My recordings','Plays the sounds and words you recorded.'],['computer','Computer','Reads whole words. Students say the single sounds.']];
+const { shuffle, clash } = window.Bits;
+
+const S = { by: 'lesson', lesson: 2, mix: false, skills: ['s1','s2'], off: [], who: 'one', voice: 'computer', len: 8 };
+try { const o = JSON.parse(localStorage.getItem('word-train')); if (o && Array.isArray(o.skills)) Object.assign(S, o); } catch {}
+const keep = () => { try { localStorage.setItem('word-train', JSON.stringify(S)); } catch {} };
+
+const pk = Picker({ S, words: W, first: 2, changed: () => setup() }), { chosen, btn, on: pick } = pk;
+const heard = () => W.filter(x => Sound.canSay(x.w, S.voice)); // words this device can say aloud
+const playable = () => { const h = heard(); return chosen().filter(x => !S.off.includes(x.w) && (S.who === 'class' || x.p || (h.length > 2 && h.includes(x)))); };
+function setup() {
+  pk.render();
+  $('who').innerHTML = WHO.map(([v, t, d]) => btn(v, S.who === v, `${t}<small>${d}</small>`)).join('');
+  $('voice').innerHTML = VOICE.map(([v, t, d]) => btn(v, S.voice === v, `${t}<small>${d}</small>`)).join('');
+  $('len').innerHTML = [5, 8, 12, 20].map(n => btn(n, S.len === n, n)).join('');
+  const n = playable().length, all = chosen().filter(x => !S.off.includes(x.w)).length;
+  $('count').textContent = !all ? 'Choose at least one group of words.' : n < all ? S.voice === 'teacher' ? `${n} of ${all} words have a picture. Your live voice with one student uses only those.` : `${n} of ${all} words ready. This browser has no English voice, so the rest need a picture or your recording.` : `${n} ${n === 1 ? 'word' : 'words'} ready`;
+  $('start').disabled = !n; keep();
+}
+pick('who', v => S.who = v); pick('voice', v => S.voice = v); pick('len', v => S.len = +v);
+const show = id => { for (const m of ['setup','play','end','recs']) $(m).hidden = m !== id; scrollTo(0, 0); };
+
+const carHTML = (c, i, all) => {
+  const vowel = Sound.VOWELS.includes(c[1] ?? ''), magic = vowel && all[i + 2]?.[1] === '-';
+  return `<button class="car ${vowel ? 'vowel' : ''} ${c[1] === '-' ? 'quiet' : ''}" data-i="${i}" aria-label="${c[0]}${c[1] === '-' ? ', silent' : ''}"><b${c[0].length > 2 ? ` style="font-size:calc(var(--w)*${(1.45 / c[0].length).toFixed(2)})"` : ''}>${c[0]}</b>${magic ? '<i class="arc"></i>' : ''}</button>`;
+};
+
+/* play */
+let G = null, run = 0;
+const later = (f, ms) => { const r = run; setTimeout(() => { if (r === run) f(); }, ms); };
+function begin(words) {
+  run++; G = { q: shuffle(words).slice(0, S.len), n: 0, res: [] };
+  show('play'); next();
+}
+function dots() {
+  $('dots').innerHTML = G.q.map((_, i) => `<i class="${i < G.n ? (G.res[i] ? 'ok' : 'slow') : i === G.n ? 'now' : ''}"></i>`).join('');
+  $('dots').setAttribute('aria-label', `Word ${Math.min(G.n + 1, G.q.length)} of ${G.q.length}`);
+}
+function next() {
+  if (G.n >= G.q.length) return finish();
+  dots(); G.x = G.q[G.n]; G.tapped = new Set(); G.miss = 0; G.phase = 'tap';
+  const t = $('train'); t.className = 'train in'; t.innerHTML = G.x.c.map(carHTML).join('') + ENGINE;
+  t.offsetWidth; t.className = 'train'; $('act').innerHTML = '';
+  $('say').textContent = G.x.k[0] === 'long' ? 'Tap each car and read that part.' : 'Tap each car and say its sound.'; mark();
+}
+const carEls = () => [...$('train').querySelectorAll('.car')];
+const mark = () => { const i = G.x.c.findIndex((_, i) => !G.tapped.has(i)); carEls().forEach((e, k) => { e.classList.toggle('next', k === i); e.classList.toggle('done', G.tapped.has(k)); }); };
+function hop(i) {
+  const e = carEls()[i], c = G.x.c[i]; e.classList.remove('hop'); e.offsetWidth; e.classList.add('hop');
+  if (c[1] === '-' || !Sound.sound(c[1], S.voice)) Sound.fx.tap();
+}
+$('train').addEventListener('click', e => {
+  const b = e.target.closest('.car'); if (!b || G.phase === 'gone') return;
+  const i = +b.dataset.i; hop(i);
+  if (G.phase !== 'tap') return;
+  G.tapped.add(i); mark();
+  if (G.x.c[i][1] === '-') $('say').textContent = 'This e is silent. It makes the vowel say its name!';
+  if (G.tapped.size === G.x.c.length) {
+    G.phase = 'join'; $('act').innerHTML = '<button class="big" id="join">Join the train</button>'; $('join').focus({ preventScroll: true });
+  }
+});
+$('act').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'join') join(); else if (b.id === 'show') reveal(); else if (b.id === 'got') leave(true); else if (b.id === 'notyet') leave(false);
+  else if (b.id === 'hear') Sound.word(G.x.w, S.voice); else if (b.id === 'this') answer(G.sel);
+  else if (b.dataset.w && G.phase === 'pick') {
+    if (G.listen) { G.sel = b; Sound.word(b.dataset.w, S.voice); $('act').querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b)); $('this').disabled = false; }
+    else answer(b);
+  }
+});
+function others(x, pool) {
+  const v = y => y.c.find(c => Sound.VOWELS.includes(c[1]))?.[1], long = y => y.k[0] === 'long', said = y => long(y) ? y.w : y.c.map(c => c[1]).join(), end = y => y.c.slice(1).map(c => c[1]).join();
+  const near = y => (y.c[0][1] === x.c[0][1] ? 2 : 0) + (v(y) === v(x) ? 2 : 0) + (end(y) === end(x) ? 2 : 0) + (long(y) === long(x) ? 3 : 0) + Math.random() * 2;
+  const got = [];
+  for (const [y] of pool.filter(y => said(y) !== said(x)).map(y => [y, near(y)]).sort((a, b) => b[1] - a[1]))
+    if (got.length < 2 && ![x, ...got].some(z => said(z) === said(y) || (!G.listen && (z.p === y.p || clash(z.w, y.w))))) got.push(y);
+  return got;
+}
+function join() {
+  $('train').classList.add('joined'); carEls().forEach(c => c.classList.remove('done', 'next')); Sound.fx.join();
+  if (S.who === 'class') {
+    G.phase = 'read'; $('say').textContent = 'Read the word together!';
+    $('act').innerHTML = '<button class="big" id="show">Show the answer</button>'; $('show').focus({ preventScroll: true }); return;
+  }
+  G.phase = 'pick'; G.listen = !G.x.p; G.sel = null;
+  const o = shuffle([G.x, ...others(G.x, G.listen ? heard() : W.filter(y => y.p))]);
+  $('say').textContent = G.listen ? 'Read the word. Listen, then choose the one that matches.' : 'Read the word. Which picture is it?';
+  $('act').innerHTML = `<div class="picks">${o.map((y, i) => `<button data-w="${y.w}" aria-label="${G.listen ? 'Listen to choice' : 'Picture'} ${i + 1}">${G.listen ? EAR : y.p}</button>`).join('')}</div>${G.listen ? '<p style="margin-top:14px"><button class="big" id="this" disabled>It’s this one</button></p>' : ''}`;
+}
+function answer(b) {
+  if (!b || G.phase !== 'pick') return;
+  if (b.dataset.w === G.x.w) {
+    G.phase = 'gone'; b.classList.add('right'); $('say').innerHTML = `Yes! <span class="word">${G.x.w}</span>`; Sound.fx.good();
+    later(() => Sound.word(G.x.w, S.voice), 380); later(() => go(G.miss === 0), 1700); return;
+  }
+  G.miss++; b.classList.remove('on'); b.classList.add('bad'); b.disabled = true; Sound.fx.bad(); G.sel = null; if ($('this')) $('this').disabled = true;
+  $('say').textContent = 'Not that one. Say each part again, then try.';
+  G.x.c.forEach((_, i) => later(() => { if (G.phase === 'pick') hop(i); }, 500 + i * 650));
+}
+function reveal() {
+  G.phase = 'judge'; Sound.word(G.x.w, S.voice); $('say').textContent = 'Did the class read it?';
+  $('act').innerHTML = `<div class="reveal" style="justify-content:center">${G.x.p ? `<span>${G.x.p}</span>` : ''}<span class="word">${G.x.w}</span></div><div class="steps" style="margin-top:12px">${!Sound.canSay(G.x.w, S.voice) ? '' : '<button id="hear">Hear it again</button>'}<button id="notyet">Practice again later</button><button class="big" id="got">Yes, we read it!</button></div>`;
+  $('got').focus({ preventScroll: true });
+}
+function leave(ok) { if (G.phase !== 'judge') return; G.phase = 'gone'; if (ok) Sound.fx.good(); $('act').innerHTML = ''; $('say').textContent = ok ? 'All aboard!' : 'We’ll practice that one again.'; go(ok); }
+function go(ok) { G.res.push(ok); G.n++; dots(); $('train').classList.add('out'); later(next, 1050); }
+function finish() {
+  const ok = G.q.filter((_, i) => G.res[i]), ag = G.q.filter((_, i) => !G.res[i]), li = l => l.map(x => `<li>${x.w}</li>`).join('');
+  $('endt').textContent = ag.length ? 'The train has arrived!' : 'Perfect ride!';
+  $('okh').textContent = `${ok.length} of ${G.q.length} read ${S.who === 'class' ? 'together' : 'on the first try'}`;
+  $('okw').innerHTML = li(ok); $('agw').innerHTML = li(ag); $('agbox').hidden = $('retry').hidden = !ag.length;
+  G.ag = ag; show('end');
+}
+$('start').onclick = () => begin(playable());
+$('again').onclick = () => begin(playable());
+$('retry').onclick = () => begin(G.ag);
+$('quit').onclick = $('change').onclick = () => { run++; Sound.stop(); setup(); show('setup'); };
+
+/* recording */
+let live = null;
+function recView() {
+  const one = (key, big, small) => `<div data-k="${key}"><span><strong>${big}</strong>${small ? `<small>${small}</small>` : ''}</span>${Sound.rec[key] && live !== key ? '<button data-a="play">Play</button>' : ''}<button data-a="rec" class="${live === key ? 'live' : ''}">${live === key ? 'Stop' : Sound.rec[key] ? 'Redo' : 'Record'}</button></div>`;
+  $('rs').innerHTML = Sound.SOUNDS.map(([k, l, ex]) => one('sound:' + k, l, 'as in ' + ex)).join('');
+  $('rw').innerHTML = chosen().filter(x => !S.off.includes(x.w)).map(x => one('word:' + x.w, x.w, '')).join('') || 'No words chosen.';
+}
+const msg = t => { $('micmsg').textContent = t; $('micmsg').hidden = !t; };
+$('recs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const key = b.closest('[data-k]').dataset.k;
+  if (b.dataset.a === 'play') return Sound.play(key);
+  if (live) return Sound.stopRecord();
+  live = key; msg(''); Sound.stop();
+  try { const p = Sound.record(key); recView(); await p; }
+  catch { msg('The microphone isn’t available here. Open the copy on your computer in Chrome or Edge and allow the microphone.'); }
+  live = null; recView();
+});
+$('openrec').onclick = () => { recView(); show('recs'); };
+$('recdone').onclick = () => { Sound.stopRecord(); setup(); show('setup'); };
+$('export').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Sound.exportFile()], { type: 'text/javascript' })); a.download = 'voice.js'; a.click();
+  msg('Your browser should now download voice.js. Put it in the Website folder in place of the old one, and your voice goes wherever the site goes.');
+};
+
+$('demo').innerHTML = $('demo2').innerHTML = [['t'],['r'],['ai'],['n']].map((c, i) => `<div class="car ${i === 2 ? 'vowel' : ''}"><b>${c[0]}</b></div>`).join('') + ENGINE;
+const fresh = () => { if (!$('setup').hidden) setup(); };
+setup(); Sound.onVoices(fresh); Sound.ready.then(() => { fresh(); if (!$('recs').hidden) recView(); });
+}
+</script></body></html>

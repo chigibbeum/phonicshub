@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Snake</title>
+<meta name="claude:search" content="Snake, a phonics maze game. A snake moves through a maze and eats letters to spell the word for the picture in the middle, to follow ABC order, or to find vowels and consonants. It eats only when the student presses space, and its body grows with each right letter. Works with a keyboard or by tapping. Bright illustrated pink maze.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="solo.css">
+<style>
+:root{color-scheme:light;--ink:#4a1030;--snow:#fff8fa;--shade:#f5cddb;--btn:#fbdfe8;--red:#c4302b;--deep:#871b1a;--blue:#1b6fb8;--gold:#ffc93c;--pine:#9c2456;--floor:#ffdbe6;--wall:#b8336a;--s1:#0c7f52;--s2:#0a6b45}
+html[data-theme] :is(#yard,.hero){--floor:var(--shade);--wall:var(--pine)}
+/* snake */
+.seg,.head{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform}
+.seg{background:var(--s1);color:#fff;display:grid;place-items:center;font:700 20px/1 Andika,"Comic Sans MS",sans-serif}.seg:nth-child(even){background:var(--s2)}
+.head svg{display:block;width:100%;height:100%;overflow:visible}
+.gulp svg{animation:gulp .35s}@keyframes gulp{40%{transform:scale(1.35)}}
+.nope svg{animation:nope .4s}@keyframes nope{25%{transform:translateX(-9%)}50%{transform:translateX(9%)}75%{transform:translateX(-6%)}}
+/* setup and end */
+.hero{position:relative;overflow:hidden;height:clamp(270px,38vw,390px);background:var(--floor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240'%3E%3Cpath d='M20 20h100v70M180 20v70h120M20 150h70v70M160 150h100M320 150v70h-90' stroke='%23f2a9c1' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.hero h1{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;padding:0 16px}
+.hero .line{position:absolute;left:0;right:0;top:0;bottom:90px;display:flex;align-items:center;justify-content:center;padding:44px 12px 0}
+.hero .line>*{position:relative;flex:none;width:clamp(50px,9.5vw,116px);height:clamp(50px,9.5vw,116px);margin-left:-.4vw;font-size:clamp(28px,5.6vw,68px)}
+.hero .line>:nth-child(even){top:12px}.hero .line>.head{z-index:2;transform:rotate(180deg) scale(1.2);margin-right:6px}
+/* game */
+#yard{position:relative;overflow:hidden;background:var(--floor);display:grid;place-items:center;touch-action:manipulation;user-select:none;outline-offset:-6px}
+#maze{position:relative;width:calc(var(--z)*var(--c));height:calc(var(--z)*var(--r))}
+#maze>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#walls path{fill:none;stroke:var(--wall);stroke-width:.12;stroke-linecap:round;stroke-linejoin:round}
+#room{position:absolute;display:grid;place-items:center;align-content:center;background:var(--snow);border:calc(var(--z)*.12) solid var(--wall);border-radius:calc(var(--z)*.35);text-align:center;line-height:1.1;overflow:hidden}
+#room .pic{font-size:calc(var(--z)*1.5)}#room .word{font-weight:700}
+#room .kind{font-size:calc(var(--z)*.42);font-weight:600}
+.food{position:absolute;width:calc(var(--z)*.7);height:calc(var(--z)*.7);display:grid;place-items:center;border-radius:50%;background:#fff;color:#2b1420;box-shadow:0 0 0 3px var(--wall);font:700 calc(var(--z)*.46)/1 Andika,"Comic Sans MS",sans-serif;pointer-events:none;transition:transform .15s,opacity .3s;z-index:2}
+.food.on{transform:translateY(-62%) scale(1.15);background:var(--gold);z-index:4}
+.food.high.on{transform:translateY(62%) scale(1.15)}
+.food.gone{opacity:0;transform:scale(.2)}
+#sign .pic{display:none}#sign .eat{background:var(--red);color:#fff;font-size:20px;padding:8px 26px}
+@media(prefers-reduced-motion:reduce){.gulp svg,.nope svg{animation:none}.food{transition:none}}
+</style></head><body>
+
+<main id="setup">
+  <div class="scene hero"><a class="home" href="index.html">All games</a><div class="line" aria-hidden="true" id="demo"></div><h1>Snake</h1></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>What will students do?</h2><div class="opts fit" id="mode"></div></section>
+    <section id="wbox"><h2>Which words?</h2><div class="opts" id="by"></div>
+      <div id="lessonbox"><div class="lessons" id="lessons"></div><div class="row" id="mix"></div></div>
+      <div class="lines" id="skills"></div>
+      <details><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
+    <section id="cbox"><h2>How do they know the word?</h2><div class="opts fit" id="clue"></div></section>
+    <section id="abox"><h2>Which letters?</h2><div class="row" id="caps"></div></section>
+    <div class="two">
+      <section><h2>How fast is the snake?</h2><div class="row" id="speed"></div></section>
+      <section id="nbox"><h2>How many words?</h2><div class="row" id="n"></div></section>
+    </div>
+    <section id="vbox"><h2>Whose voice?</h2><div class="opts fit" id="voice"></div></section>
+    <section><h2>How to play</h2><p>Hold an arrow key to move. The snake stops when you let go. Press space to eat the letter you are on. On a touch screen, tap a letter to go there, then tap it again to eat it.</p></section>
+  </div></div>
+  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Start the maze</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="top"><button id="quit">Stop</button><button id="full">Full screen</button><div id="dots" role="img"></div></div>
+  <div id="sign"></div>
+  <div id="yard" tabindex="0" role="application" aria-label="Maze. Arrow keys to move, space to eat.">
+    <div id="maze"><svg id="walls" aria-hidden="true"></svg><div id="room"></div><div id="foods"></div><div id="body"></div><div class="head" id="head"></div></div>
+    <button class="big" id="next" hidden>Next maze</button>
+  </div>
+</main>
+
+<main id="end" hidden>
+  <div class="scene hero"><div class="line" aria-hidden="true" id="demo2"></div><h1 id="endt" tabindex="-1"></h1></div>
+  <div class="panel"><div class="wrap">
+    <section id="okbox"><h2 id="okh"></h2><ul class="words" id="okw"></ul></section>
+    <section id="agbox"><h2>Practice these again</h2><ul class="words again" id="agw"></ul></section>
+    <div class="steps" style="justify-content:flex-start"><button class="big" id="again">Play again</button><button id="retry">Only the practice words</button><button id="change">Change the game</button></div>
+  </div></div>
+</main>
+
+<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="bits.js"></script><script src="picker.js"></script><script src="solo.js"></script>
+<script>
+{
+const S = { mode: 'spell', by: 'lesson', lesson: 2, mix: false, skills: ['2.1'], off: [], clue: 'hear', caps: 'small', speed: 'slow', n: 5, voice: 'computer' };
+const SPEED = { slow: 3, medium: 4.5, fast: 6.5 }; // squares a second
+const { $, rnd, shuffle, words, again, VOW, CON, ABC, FIVES, cased, wrongParts, sign: draw, dots, show, results, quit, full } = Solo({ S, key: 'snake', see: a => seen(a),
+  modes: [['spell', 'Spell the word', 'Eat the letters in order.'], ['abc', 'ABC order', 'Five mazes from A to Z.'], ['vc', 'Vowels or consonants', 'Eat only the kind the sign asks for.']],
+  counts: { abc: '26 letters, 5 mazes', vc: '4 mazes' } });
+// the head looks right
+const HEAD = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M92 50h20m0 0l10-8m-10 8l10 8" stroke="#d92f3d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 50Q8 10 50 10q48 4 48 40T50 90Q8 90 8 50z" fill="#12a66a"/><circle cx="62" cy="26" r="15" fill="#fff"/><circle cx="62" cy="74" r="15" fill="#fff"/><circle cx="67" cy="27" r="7.500" fill="#2b1420"/><circle cx="67" cy="73" r="7.500" fill="#2b1420"/><circle cx="88" cy="43" r="2.500" fill="#0a6b45"/><circle cx="88" cy="57" r="2.500" fill="#0a6b45"/></svg>';
+$('head').innerHTML = HEAD;
+$('demo').innerHTML = $('demo2').innerHTML = `<div class="head">${HEAD}</div>${[...'snake'].map(l => `<div class="seg">${l}</div>`).join('')}`;
+
+/* mazes: right letters in order, and wrong ones */
+function mazes(pool) {
+  if (S.mode === 'spell') return pool.map(x => {
+    // a wrong letter must be fair for every place in the word: not in it, and not the same sound as any part of it
+    const has = new Set(x.c.map(c => c[1])), sound = t => window.WORDS.flatMap(y => y.c).filter(c => c[0] === t).map(c => c[1]);
+    const no = shuffle([...new Set(x.c.flatMap((c, i) => wrongParts(x, i)))]).filter(t => !x.w.includes(t) && (x.k[0] === 'long' || !sound(t).some(s => has.has(s))));
+    return { x, ok: x.c.map(c => c[0]), no: no.slice(0, 4) };
+  });
+  if (S.mode === 'abc') return FIVES.map(([a, b]) => ({ from: a, ok: ABC.slice(a, b).map(cased), no: shuffle([...ABC.slice(0, a), ...ABC.slice(b)]).slice(0, 3).map(cased) }));
+  return [0, 1, 0, 1].map(con => { const [y, n] = con ? [CON, VOW] : [VOW, CON]; return { con, any: true, ok: shuffle(y).slice(0, 5).map(cased), no: shuffle(n).slice(0, 5).map(cased) }; });
+}
+const DIR = { ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowUp: [0, -1] }, KEYS = Object.keys(DIR);
+// cells are numbered y * cols + x. open[cell] holds the neighbors you can move to. The room in the middle is closed
+function build(cols, rows) {
+  const M = { cols, rows, open: Array.from({ length: cols * rows }, () => new Set()), rx: (cols - 3) / 2, ry: (rows - 3) / 2 };
+  const inRoom = (x, y) => x >= M.rx && x < M.rx + 3 && y >= M.ry && y < M.ry + 3;
+  M.cells = M.open.map((_, i) => i).filter(i => !inRoom(i % cols, i / cols | 0));
+  const near = i => KEYS.map(k => [i % cols + DIR[k][0], (i / cols | 0) + DIR[k][1]]).filter(([x, y]) => x >= 0 && y >= 0 && x < cols && y < rows && !inRoom(x, y)).map(([x, y]) => y * cols + x);
+  const join = (a, b) => { M.open[a].add(b); M.open[b].add(a); };
+  M.start = (rows - 1) * cols; const seen = new Set([M.start]), stack = [M.start];
+  while (stack.length) { const c = stack.at(-1), n = shuffle(near(c).filter(b => !seen.has(b)))[0]; if (n === undefined) stack.pop(); else { join(c, n); seen.add(n); stack.push(n); } }
+  // open the dead ends and a few more walls, so nobody has to go back a long way
+  for (const c of shuffle(M.cells)) if (M.open[c].size < 2 || Math.random() < .14) { const n = shuffle(near(c).filter(b => !M.open[c].has(b)))[0]; if (n !== undefined) join(c, n); }
+  let d = `M0 0H${cols}V${rows}H0Z`;
+  for (const c of M.cells) { const x = c % cols, y = c / cols | 0;
+    if (x + 1 < cols && !inRoom(x + 1, y) && !M.open[c].has(c + 1)) d += `M${x + 1} ${y}v1`;
+    if (y + 1 < rows && !inRoom(x, y + 1) && !M.open[c].has(c + cols)) d += `M${x} ${y + 1}h1`; }
+  M.walls = d; return M;
+}
+function route(M, a, b) {
+  const from = new Map([[a, a]]), q = [a];
+  for (const c of q) { if (c === b) break; for (const n of M.open[c]) if (!from.has(n)) { from.set(n, c); q.push(n); } }
+  const p = []; if (from.has(b)) for (let c = b; c !== a; c = from.get(c)) p.unshift(c);
+  return p;
+}
+
+/* game: phase is look, ready, won or over */
+let G = { phase: 'over' }, held = [];
+function begin(pool = words()) {
+  G = { list: mazes(pool), r: 0, ok: new Set(), miss: new Set(), phase: 'over' };
+  show('play'); maze(); focus();
+}
+const focus = () => $('yard').focus({ preventScroll: true });
+function maze() {
+  const R = G.R = G.list[G.r]; clearTimeout(G.timer); $('next').hidden = true;
+  G.phase = R.x && S.clue === 'look' ? 'look' : 'ready'; Object.assign(G, { got: [], miss1: false, peek: false, path: [], queue: null, to: null, p: 0, face: 0, note: '', at: null }); sign();
+  const wide = $('yard').clientWidth > $('yard').clientHeight * 1.15, M = G.M = wide ? build(13, 7) : build(7, 11);
+  G.trail = [M.start];
+  // spread the letters out
+  const used = [M.start], far = (a, b) => Math.abs(a % M.cols - b % M.cols) + Math.abs((a / M.cols | 0) - (b / M.cols | 0));
+  G.foods = shuffle([...R.ok.map(t => [t, true]), ...R.no.map(t => [t, false])]).map(([t, ok]) => {
+    const free = shuffle(M.cells.filter(c => !used.includes(c))).slice(0, 14).map(c => [Math.min(...used.map(u => far(u, c))), c]).sort((a, b) => b[0] - a[0]);
+    used.push(free[0][1]); return { t, ok, c: free[0][1] };
+  });
+  $('maze').style.setProperty('--c', M.cols); $('maze').style.setProperty('--r', M.rows);
+  $('walls').setAttribute('viewBox', `0 0 ${M.cols} ${M.rows}`); $('walls').innerHTML = `<path d="${M.walls}"/>`;
+  $('room').style.cssText = `left:calc(var(--z)*${M.rx});top:calc(var(--z)*${M.ry});width:calc(var(--z)*3);height:calc(var(--z)*3)`;
+  $('foods').innerHTML = G.foods.map(f => `<div class="food ${f.c < M.cols ? 'high' : ''}" style="left:calc(var(--z)*${f.c % M.cols + .15});top:calc(var(--z)*${(f.c / M.cols | 0) + .15});${f.t.length > 2 ? `font-size:calc(var(--z)*${1.0 / f.t.length})` : ''}">${f.t}</div>`).join('');
+  G.foods.forEach((f, i) => f.el = $('foods').children[i]);
+  $('body').innerHTML = '<div class="seg"></div>'; dots(G.r, G.list.length, 'Maze'); layout(); room();
+  if (G.phase === 'look') G.timer = setTimeout(() => { G.phase = 'ready'; sign(); room(); }, 3000);
+  if (R.x) Sound.word(R.x.w, S.voice);
+}
+function room() {
+  const { x, con } = G.R, w = x && (G.phase === 'look' || G.phase === 'won' || G.peek);
+  const word = w ? `<span class="word" style="font-size:calc(var(--z)*${Math.min(.8, 4 / x.w.length)})">${x.w}</span>` : '';
+  $('room').innerHTML = x ? `${x.p ? `<span class="pic" ${w ? 'style="font-size:calc(var(--z)*1.2)"' : ''}>${x.p}</span>` : w ? '' : '<span class="pic">?</span>'}${word}` : `<span class="kind">${S.mode === 'abc' ? 'ABC order' : con ? 'Consonants' : 'Vowels'}</span>`;
+}
+function sign(note = '') {
+  const R = G.R, x = R.x, next = G.got.length;
+  const text = note || (G.phase === 'won' ? 'You did it!' : G.phase === 'look' ? 'Look at the word.' : x ? 'Spell the word.' : S.mode === 'abc' ? (next + R.from ? 'What comes next?' : 'Eat the first letter.') : R.con ? 'Eat the consonants.' : 'Eat the vowels.');
+  draw({ x, got: G.got, n: R.ok.length, all: G.phase === 'look' || G.peek || G.phase === 'won', old: S.mode === 'abc' && R.from ? cased(ABC[R.from - 1]) : '', text, more: G.phase === 'ready' ? '<button class="eat" data-a="eat">Eat</button>' : '' });
+}
+function seen(a) {
+  if (a === 'hear') Sound.word(G.R.x.w, S.voice); else if (a === 'eat') eat();
+  else { const R = G.R; G.peek = true; sign(); room(); setTimeout(() => { G.peek = false; if (G.R === R && G.phase !== 'over') { sign(); room(); } }, 2500); }
+  focus();
+}
+const play = c => { const h = $('head'); h.classList.remove('gulp', 'nope'); void h.offsetWidth; h.classList.add(c); };
+const here = () => G.to !== null && G.p > .5 ? G.to : G.trail[0];
+function eat() {
+  if (G.phase !== 'ready') return; const f = G.foods.find(f => !f.gone && f.c === here()), R = G.R;
+  if (!f) return sign('Move onto a letter first.');
+  const need = R.ok[G.got.length], good = R.any ? f.ok : f.t === need;
+  if (!good) {
+    G.miss1 = true; if (!R.x) G.miss.add(R.any ? f.t : need); Sound.fx.bad(); play('nope');
+    // a letter that is needed later stays in the maze
+    if (f.ok) return sign(`“${f.t}” comes later.`);
+    gone(f); return sign(`Not “${f.t}”. Try again.`);
+  }
+  gone(f); const s = R.x?.c[G.got.length][1]; G.got.push(f.t); play('gulp');
+  $('body').lastElementChild.insertAdjacentHTML('beforebegin', `<div class="seg">${f.t}</div>`); layout();
+  if (!(s && s !== '-' && Sound.sound(s, S.voice))) Sound.fx.join();
+  if (G.got.length < R.ok.length) return sign();
+  const x = R.x; G.phase = 'won'; G.at = performance.now(); G.path = []; G.queue = null; Sound.fx.good();
+  if (x) (G.miss1 ? G.miss : G.ok).add(x.w); else G.got.forEach(l => G.ok.add(l));
+  sign(); room(); if (x) setTimeout(() => { if (G.R === R && G.phase === 'won') Sound.word(x.w, S.voice); }, 450);
+  $('next').textContent = G.r + 1 < G.list.length ? 'Next maze' : 'Finish'; $('next').hidden = false;
+}
+const gone = f => { f.gone = true; f.el.classList.remove('on'); f.el.classList.add('gone'); };
+function next() {
+  if (G.phase !== 'won' || performance.now() - G.at < 500) return;
+  if (++G.r < G.list.length) { maze(); focus(); } else { G.phase = 'over'; results(`${G.list.length} maze${G.list.length === 1 ? '' : 's'} finished!`, G.ok, G.miss); }
+}
+
+/* drawing */
+function layout() {
+  if (!G.M || $('play').hidden) return; const y = $('yard'), z = G.z = Math.min((y.clientWidth - 16) / G.M.cols, (y.clientHeight - 16) / G.M.rows);
+  $('maze').style.setProperty('--z', z + 'px');
+  $('head').style.width = $('head').style.height = z * .74 + 'px';
+  for (const s of $('body').children) { s.style.width = s.style.height = z * .62 + 'px'; s.style.fontSize = z * (s.textContent.length > 2 ? .9 / s.textContent.length : .4) + 'px'; }
+}
+addEventListener('resize', layout);
+const xy = c => [c % G.M.cols + .5, (c / G.M.cols | 0) + .5];
+// where the snake was, d squares behind its head
+function behind(d) {
+  let [x, y] = headAt();
+  for (const c of G.trail) { const [a, b] = xy(c), l = Math.hypot(a - x, b - y); if (l >= d && l) return [x + (a - x) * d / l, y + (b - y) * d / l]; d -= l; x = a; y = b; }
+  return [x, y];
+}
+const headAt = () => { const [x, y] = xy(G.trail[0]); if (G.to === null) return [x, y]; const [a, b] = xy(G.to); return [x + (a - x) * G.p, y + (b - y) * G.p]; };
+function turn() { // the next square: a tapped route, a quick key press, or a held key
+  const c = G.trail[0], step = k => { const n = c + DIR[k][0] + DIR[k][1] * G.M.cols; return G.M.open[c].has(n) ? n : null; };
+  if (G.path.length) return G.path.shift();
+  const q = G.queue; G.queue = null; if (q && step(q) !== null) return step(q);
+  for (let i = held.length - 1; i >= 0; i--) if (step(held[i]) !== null) return step(held[i]);
+  return null;
+}
+let was = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const ms = Math.min(now - was, 50); was = now;
+  if ($('play').hidden || !G.M || !G.z) return;
+  let d = G.phase === 'ready' ? SPEED[S.speed] * ms / 1000 : 0;
+  while (d > 0) {
+    if (G.to === null) { G.to = turn(); G.p = 0; if (G.to === null) break; const [a, b] = xy(G.trail[0]), [x, y] = xy(G.to); G.face = Math.atan2(y - b, x - a) * 180 / Math.PI; }
+    const go = Math.min(d, 1 - G.p); G.p += go; d -= go;
+    if (G.p >= .9999) { G.trail.unshift(G.to); G.trail.length = Math.min(G.trail.length, 40); G.to = null; }
+  }
+  const z = G.z, put = (el, [x, y], r, more = '') => el.style.transform = `translate(${(x - r) * z}px,${(y - r) * z}px)${more}`;
+  put($('head'), headAt(), .37, ` rotate(${G.face}deg)`);
+  [...$('body').children].forEach((s, i) => put(s, behind(.62 + i * .6), .31));
+  const h = here(); for (const f of G.foods) if (!f.gone) f.el.classList.toggle('on', f.c === h);
+}
+requestAnimationFrame(frame);
+
+/* controls */
+document.addEventListener('keydown', e => {
+  if ($('play').hidden) return; const btn = e.target.closest('button');
+  if (DIR[e.key]) { e.preventDefault(); if (!e.repeat) { held = [...held.filter(k => k !== e.key), e.key]; if (G.phase === 'ready') { G.path = []; G.queue = e.key; } } return; }
+  if (btn) return; if (e.key === ' ') e.preventDefault(); if (e.repeat) return;
+  if (e.key === ' ') G.phase === 'won' ? next() : eat(); else if (e.key === 'Enter') next();
+});
+document.addEventListener('keyup', e => held = held.filter(k => k !== e.key)); addEventListener('blur', () => held = []);
+$('yard').addEventListener('pointerdown', e => {
+  if (G.phase !== 'ready' || e.target.closest('button')) return;
+  const b = $('maze').getBoundingClientRect(), k = b.width / G.M.cols, x = Math.floor((e.clientX - b.left) / k), y = Math.floor((e.clientY - b.top) / k), c = y * G.M.cols + x;
+  if (x < 0 || y < 0 || x >= G.M.cols || y >= G.M.rows || !G.M.cells.includes(c)) return;
+  if (c === here() && G.foods.some(f => !f.gone && f.c === c)) return eat();
+  // finish the step the snake is on, then follow the route
+  G.queue = null; G.path = route(G.M, G.to ?? G.trail[0], c);
+});
+$('next').onclick = next;
+$('start').onclick = $('again').onclick = () => begin();
+$('retry').onclick = () => begin(again(G.miss));
+$('quit').onclick = $('change').onclick = () => { G.phase = 'over'; G.R = null; clearTimeout(G.timer); quit(); };
+$('full').onclick = () => { full(); focus(); };
+}
+</script></body></html>

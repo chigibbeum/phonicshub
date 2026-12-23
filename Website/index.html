@@ -1,325 +1,42 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Word Train</title>
-<meta name="claude:search" content="Word Train, a phonics blending game. Students tap each train car to sound out its letters, join the cars into a word, then choose the matching picture or spoken word. A teacher picks the sounds and words, plays with one student or a whole class, and chooses the voice. Bright illustrated toy train by the sea.">
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Phonics games</title>
+<meta name="claude:search" content="Phonics games, a home page for classroom reading games: Word Train, where students join sounds into words; Class Escape, where a whole class outruns a giant snowball; Team Doors, where monster teams win hearts in a castle; Tower Builder, where each class grows a saved tower; Frog Hop, where a frog spells words on moving logs; Rocket Blast, where one student blasts meteors with the right letter, sound or word; Snake, where a snake eats letters in a maze to spell words; and Story Hunt, where students find letters and sounds in old tales. Teachers choose words by camp lesson or phonics skill. Bright illustrated panels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sky:#8fdcf0;--ink:#17324d;--red:#e4402f;--deep:#a82318;--blue:#1b6fb8;--sun:#ffd23f;--paper:#fff}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.45 Fredoka,"Comic Sans MS",sans-serif;overflow-x:clip}
-[hidden]{display:none!important}
-h1{font-size:clamp(38px,7vw,64px);line-height:1;margin:0;font-weight:600}
-h2{font-size:22px;margin:0 0 10px;font-weight:600}
-p{margin:0}
-button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-button{border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:#e3f0f7}
-:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-.big{background:var(--red);color:#fff;font-size:22px;min-height:58px;padding:10px 30px;box-shadow:0 5px 0 var(--deep)}
-.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
-.big:disabled{background:#8a99a5;box-shadow:none;cursor:default}
-.word,.car b,.picks button{font-family:Andika,"Comic Sans MS",sans-serif}
-
-/* scenery */
-.scene{position:relative;overflow:hidden;background:linear-gradient(#6fcdea,#d4f3f6 75%)}
-.scene>svg.land{position:absolute;inset:0;width:100%;height:100%}
-.track{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#8a5a3b 0 18px,transparent 18px 44px) 0 14px/auto 14px repeat-x,#d9b98a}
-.track:before{content:"";position:absolute;left:0;right:0;top:6px;height:7px;background:#5b6b78;border-bottom:2px solid #3d4a55}
-
-/* train */
-.train{--w:min(17vw,150px);--gap:calc(var(--w)*.2);position:absolute;bottom:38px;left:50%;display:flex;align-items:flex-end;gap:var(--gap);transform:translateX(-50%);transition:transform 1s cubic-bezier(.5,0,.4,1),gap .5s}
-.train.joined{--gap:3px}
-.train.out{transform:translateX(120vw)}
-.train.in{transform:translateX(-150vw);transition:none}
-.car{position:relative;width:var(--w);height:calc(var(--w)*1.02);background:none;border-radius:12px;padding:0;flex:none}
-.car b{position:absolute;inset:0 0 18%;display:grid;place-items:center;font-size:calc(var(--w)*.62);line-height:1;font-weight:700;color:#fff;background:var(--blue);border-radius:12px 12px 6px 6px;box-shadow:inset 0 -10px 0 #0003,inset 0 5px 0 #ffffff40}
-.car.vowel b{background:var(--red)}
-.car.quiet b{background:#fff;color:#64798a;box-shadow:inset 0 0 0 4px #9db4c3}
-.car:before,.car:after{content:"";position:absolute;bottom:0;width:28%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 28%,#26333d 32%);z-index:1}
-.car:before{left:12%}.car:after{right:12%}
-.car.next b{animation:nudge 1s infinite}
-.car.done b{outline:4px solid var(--sun)}
-.car.hop{animation:hop .4s}
-.arc{position:absolute;left:50%;width:calc(200% + 2*var(--gap));height:calc(var(--w)*.34);bottom:104%;border:5px dashed var(--red);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;opacity:0;transition:opacity .4s .3s}
-.joined .arc{opacity:1}
-.engine{width:calc(var(--w)*1.35);height:auto;flex:none;display:block}
-@keyframes nudge{50%{transform:translateY(-7px)}}
-@keyframes hop{40%{transform:translateY(-16px)}}
-@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-
-/* setup */
-#end{min-height:100%;background:var(--paper)}
-#setup .scene,#end .scene{height:clamp(250px,38vw,380px)}
-#setup h1,#end h1{position:absolute;top:22px;left:0;right:0;text-align:center}
-#setup .train,#end .train{--w:min(15vw,112px)}
-.panel{background:var(--paper);padding:26px max(4vw,16px) 120px}
-.wrap{max-width:1080px;margin:auto;display:grid;gap:28px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
-.opts{display:grid;gap:8px}
-.opts button{text-align:left;display:grid;padding:10px 16px}
-.opts small{font-size:15px;opacity:.85}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row>span{width:120px}
-[aria-pressed=true]{background:var(--blue);color:#fff}
-.lines{display:grid;gap:12px}
-summary{padding:10px 0;min-height:44px}
-#exact button[aria-pressed=false]{text-decoration:line-through;opacity:.75}
-.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--sun);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center}
-
-/* play */
-#play{height:100%;min-height:520px;display:grid;grid-template-rows:auto minmax(210px,1fr) auto;background:var(--sky)}
-.top{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--ink);color:#fff}
-.top button{color:var(--ink)}
-.dots{display:flex;flex:1;gap:5px;justify-content:center}
-.dots i{flex:0 1 26px;height:12px;border-radius:6px;background:#54697d}
-.dots .ok{background:var(--sun)}.dots .slow{background:#8fdcf0}.dots .now{background:#fff}
-.dock{background:var(--paper);padding:16px 16px 22px;min-height:310px;display:grid;gap:14px;justify-items:center;align-content:center;text-align:center}
-#say{font-size:clamp(20px,3vw,28px)}
-.picks{display:flex;gap:clamp(10px,3vw,28px);justify-content:center}
-.picks button{width:min(28vw,150px);height:min(28vw,150px);font-size:min(16vw,84px);line-height:1;background:#eaf6fb;box-shadow:0 5px 0 #b9d6e3;border-radius:22px;padding:0;display:grid;place-items:center}
-.picks button svg{width:50%}
-.picks .on{background:var(--sun)}
-.picks .bad{animation:shake .3s;opacity:.35}
-.picks .right{background:var(--sun);box-shadow:0 5px 0 #d2a400}
-.reveal{display:flex;align-items:center;gap:20px;font-size:clamp(44px,8vw,80px);line-height:1.1}
-.steps{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-
-/* end and voice */
-.sheet{min-height:100%;background:var(--paper);padding:30px max(4vw,16px) 60px}
-.words{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
-.words li{font:700 26px Andika,"Comic Sans MS",sans-serif;padding:4px 18px;border-radius:12px;background:var(--sun)}
-.words.again li{background:var(--sky)}
-.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
-.recs div{display:flex;align-items:center;gap:8px;background:#eaf6fb;border-radius:14px;padding:8px 10px}
-.recs span{flex:1;line-height:1.2}.recs strong{font:700 24px Andika,"Comic Sans MS",sans-serif;display:block}.recs small{font-size:14px}
-.recs button{background:#fff;padding:6px 12px}.recs .live{background:var(--red);color:#fff}
-#micmsg{font-weight:600;color:var(--deep)}
-@media(max-width:600px){.row>span{width:100%}.car{border-radius:9px}}
-@media(max-height:640px){.dock{min-height:200px}.picks button{width:min(26vw,110px);height:min(26vw,110px);font-size:min(14vw,62px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:#ffd23f;color:#17324d;font:500 19px/1.4 Fredoka,"Comic Sans MS",sans-serif;display:grid;grid-template:auto 1fr/minmax(0,1fr)}
+h1{font-size:clamp(36px,6vw,58px);line-height:1.05;margin:0;padding:26px 16px;text-align:center;font-weight:600}
+main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}main a{grid-column:span 2}@media(min-width:1001px){main a:first-child:nth-last-child(3n+1)~a:nth-last-child(-n+4),main a:first-child:nth-last-child(3n+2)~a:nth-last-child(-n+2){grid-column:span 3}}@media(max-width:1000px){main a{grid-column:span 3}main a:last-child:nth-child(odd){grid-column:span 6}}@media(max-width:600px){main a:nth-child(n){grid-column:span 6}}
+a{color:inherit;text-decoration:none;display:grid;grid-template:auto 1fr/minmax(0,1fr)}
+a svg{width:100%;height:auto;aspect-ratio:3/2;max-height:46vh;display:block}
+a div{padding:20px max(3vw,16px) 28px;background:#fff}a+a div{background:#12403c;color:#fff}a+a+a div{background:#4a2415}a+a+a+a div{background:#5a3fa0}a+a+a+a+a div{background:#1c5b33}main a[href^=rocket] div{background:#a3206a}main a[href^=snake] div{background:#8f1f4c}main a[href^=story] div{background:#8f3a0c}
+h2{margin:0;font-size:32px;font-weight:600}p{margin:4px 0 0;max-width:46ch}
+a:hover h2{text-decoration:underline}a:focus-visible{outline:6px solid #17324d;outline-offset:-6px}
 </style></head><body>
-
-<main id="setup">
-  <div class="scene" data-land><h1>Word Train</h1><div class="train joined" id="demo"></div><div class="track"></div></div>
-  <div class="panel"><div class="wrap">
-    <section><h2>Which words?</h2><div class="lines" id="skills"></div>
-      <details id="more"><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
-    <div class="two">
-      <section><h2>Who is playing?</h2><div class="opts" id="who"></div></section>
-      <section><h2>Whose voice?</h2><div class="opts" id="voice"></div>
-        <p style="margin-top:10px"><button id="openrec">Record my voice</button></p></section>
-    </div>
-    <section><h2>How many words?</h2><div class="row" id="len"></div></section>
-  </div></div>
-  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Start the train</button></div>
-</main>
-
-<main id="play" hidden>
-  <div class="top"><button id="quit">Stop</button><div class="dots" id="dots" role="img"></div></div>
-  <div class="scene" data-land><div class="train" id="train"></div><div class="track"></div></div>
-  <div class="dock"><p id="say" role="status"></p><div id="act"></div></div>
-</main>
-
-<main id="end" hidden>
-  <div class="scene" data-land><h1 id="endt"></h1><div class="train joined" id="demo2"></div><div class="track"></div></div>
-  <div class="panel"><div class="wrap">
-  <section id="okbox"><h2 id="okh"></h2><ul class="words" id="okw"></ul></section>
-  <section id="agbox"><h2>Practice these again</h2><ul class="words again" id="agw"></ul></section>
-  <div class="steps" style="justify-content:flex-start"><button class="big" id="retry">Practice those words</button><button class="big" id="again">New ride</button><button id="change">Change words</button></div>
-</div></div></main>
-
-<main id="recs" class="sheet" hidden><div class="wrap">
-  <div><h1>Record my voice</h1><p style="margin-top:12px;max-width:62ch">Press Record, say the sound, then press Stop. Keep sounds short and clean: “mmm”, not “muh”. Recordings are saved in this browser on this computer.</p></div>
-  <p id="micmsg" role="alert" hidden></p>
-  <section><h2>Sounds</h2><div class="recs" id="rs"></div></section>
-  <section><h2>Whole words you have chosen</h2><p style="margin-bottom:10px">Optional. The computer reads any word you don’t record.</p><div class="recs" id="rw"></div></section>
-  <div class="steps" style="justify-content:flex-start"><button class="big" id="recdone">Done</button><button id="export">Save voice file</button></div>
-</div></main>
-
-<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script>
-<script>
-{
-const $ = i => document.getElementById(i), W = window.WORDS, byW = Object.fromEntries(W.map(x => [x.w, x]));
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const LAND = `<svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<circle cx="1010" cy="85" r="46" fill="#ffd23f"/><g fill="#fff" opacity=".9"><path d="M120 110q8-34 44-30 20-34 56-14 34-6 38 26 24 2 22 18H112q-4 0 8 0z"/><path d="M720 70q6-24 32-22 16-24 42-10 26-4 28 20 16 2 16 12H716z"/></g>
-<rect y="215" width="1200" height="185" fill="#2f9fc6"/><path d="M0 236h1200M80 252h180M520 250h240M930 256h160" stroke="#8fdcf0" stroke-width="4" opacity=".6"/>
-<g><path d="M560 214h92l-14 22h-64z" fill="#e4402f"/><path d="M604 210v-62l40 54z" fill="#fff"/><path d="M598 210v-48l-28 42z" fill="#ffe9a3"/></g>
-<path d="M0 262q160-92 330-34 120 40 210 60v112H0z" fill="#58b368"/><path d="M0 262q160-92 330-34 60 20 110 36-220-60-440 40z" fill="#7ccb7c"/>
-<path d="M1200 236q-150-54-300 6-150 60-330 70v88h630z" fill="#3f9a5b"/><path d="M1200 236q-150-54-300 6-60 24-130 42 230-52 430-12z" fill="#62b96c"/>
-<g><path d="M984 226v-74h34v74z" fill="#fff"/><path d="M984 176h34v22h-34z" fill="#e4402f"/><path d="M1006 152h12v74h-12z" fill="#0002"/><path d="M980 152h42l-7-20h-28z" fill="#17324d"/><path d="M990 134h22l-11-16z" fill="#e4402f"/></g>
-<path d="M0 330q300-34 620-8t580-6v90H0z" fill="#8bd17c"/></svg>`;
-const ENGINE = `<svg class="engine" viewBox="0 0 200 160" aria-hidden="true"><circle cx="150" cy="16" r="11" fill="#fff"/><circle cx="130" cy="8" r="7" fill="#fff"/>
-<path d="M138 34h26l-5 34h-16z" fill="#17324d"/><rect x="134" y="28" width="34" height="10" rx="4" fill="#ffd23f"/>
-<rect x="70" y="62" width="112" height="62" rx="26" fill="#ffd23f"/><path d="M70 100h112q-2 24-26 24H70z" fill="#e0a800"/>
-<rect x="10" y="26" width="72" height="98" rx="8" fill="#e4402f"/><path d="M10 100h72v24H18q-8 0-8-8z" fill="#a82318"/><rect x="2" y="16" width="88" height="14" rx="6" fill="#17324d"/>
-<rect x="24" y="42" width="44" height="36" rx="6" fill="#d4f3f6"/><circle cx="118" cy="84" r="6" fill="#17324d"/><circle cx="152" cy="84" r="6" fill="#17324d"/><path d="M122 98q13 12 26 0" fill="none" stroke="#17324d" stroke-width="5" stroke-linecap="round"/>
-<path d="M176 120l22 24h-40z" fill="#17324d"/><g fill="#26333d"><circle cx="42" cy="132" r="27"/><circle cx="104" cy="140" r="19"/><circle cx="150" cy="140" r="19"/></g><g fill="#ffd23f"><circle cx="42" cy="132" r="10"/><circle cx="104" cy="140" r="7"/><circle cx="150" cy="140" r="7"/></g></svg>`;
-const EAR = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#17324d"/><path d="M32 17q6 7 0 14M37 11q11 13 0 26" fill="none" stroke="#e4402f" stroke-width="4" stroke-linecap="round"/></svg>`;
-document.querySelectorAll('[data-land]').forEach(e => e.insertAdjacentHTML('afterbegin', LAND));
-
-const GROUPS = [
-  ['By letters', [['s1','s a t p i n'],['s2','+ m d g o c k'],['s3','+ e u r h b'],['s4','+ f l j v w'],['s5','+ x y z qu']]],
-  ['Short vowels', [['short-a','a: cat'],['short-i','i: sit'],['short-o','o: dog'],['short-u','u: sun'],['short-e','e: bed']]],
-  ['Letter teams', [['sh','sh'],['ch','ch'],['th','th: thin'],['dh','th: this'],['wh','wh'],['ck','ck'],['ng','ng']]],
-  ['Magic E', [['long-a','a_e: cake'],['long-i','i_e: bike'],['long-o','o_e: bone'],['long-u','u_e: cube']]]];
-const WHO = [['one','One student','Reads the word, then picks the answer.'],['class','Whole class','Show it on the TV. The class reads aloud and you decide.']];
-const VOICE = [['teacher','Me, live','The game stays quiet. You say the sounds and words.'],['mine','My recordings','Plays the sounds and words you recorded.'],['computer','Computer','Reads whole words. Students say the single sounds.']];
-// pictures that could be mistaken for each other never appear together
-const CLASH = ['hat cap','nap bed','pan pot dish can','bath tub','cut fix','sing song','home hut','kid man king','time date','run win','hug cute','note pen','red up','math ten six five nine','jet ship','dive wave','pine log'].map(x => x.split(' '));
-const clash = (a, b) => CLASH.some(g => g.includes(a) && g.includes(b));
-
-const S = { skills: ['s1','s2'], off: [], who: 'one', voice: 'computer', len: 8 };
-try { const o = JSON.parse(localStorage.getItem('word-train')); if (o && Array.isArray(o.skills)) Object.assign(S, o); } catch {}
-const keep = () => { try { localStorage.setItem('word-train', JSON.stringify(S)); } catch {} };
-
-const chosen = () => W.filter(x => x.k.some(k => S.skills.includes(k)));
-const heard = () => W.filter(x => Sound.canSay(x.w, S.voice)); // words this device can say aloud
-const playable = () => { const h = heard(); return chosen().filter(x => !S.off.includes(x.w) && (S.who === 'class' || x.p || (h.length > 2 && h.includes(x)))); };
-const btn = (v, on, html) => `<button data-v="${v}" aria-pressed="${on}">${html}</button>`;
-function setup() {
-  $('skills').innerHTML = GROUPS.map(([n, l]) => `<div class="row"><span>${n}</span>${l.map(([k, t]) => btn(k, S.skills.includes(k), t)).join('')}</div>`).join('');
-  $('exact').innerHTML = chosen().map(x => btn(x.w, !S.off.includes(x.w), x.w)).join('') || 'Choose some sounds first.';
-  $('who').innerHTML = WHO.map(([v, t, d]) => btn(v, S.who === v, `${t}<small>${d}</small>`)).join('');
-  $('voice').innerHTML = VOICE.map(([v, t, d]) => btn(v, S.voice === v, `${t}<small>${d}</small>`)).join('');
-  $('len').innerHTML = [5, 8, 12, 20].map(n => btn(n, S.len === n, n)).join('');
-  const n = playable().length, all = chosen().filter(x => !S.off.includes(x.w)).length;
-  $('count').textContent = !all ? 'Choose at least one group of words.' : n < all ? S.voice === 'teacher' ? `${n} of ${all} words have a picture. Your live voice with one student uses only those.` : `${n} of ${all} words ready. This browser has no English voice, so the rest need a picture or your recording.` : `${n} ${n === 1 ? 'word' : 'words'} ready`;
-  $('start').disabled = !n; keep();
-}
-const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
-const pick = (id, f) => $(id).addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  f(b.dataset.v); setup(); [...$(id).querySelectorAll('button')].find(x => x.dataset.v === b.dataset.v)?.focus();
-});
-pick('skills', v => S.skills = flip(S.skills, v)); pick('exact', v => S.off = flip(S.off, v));
-pick('who', v => S.who = v); pick('voice', v => S.voice = v); pick('len', v => S.len = +v);
-const show = id => { for (const m of ['setup','play','end','recs']) $(m).hidden = m !== id; scrollTo(0, 0); };
-
-const carHTML = (c, i, all) => {
-  const vowel = 'aeiou'.includes(c[0].toLowerCase()) && c[1] !== '-', magic = vowel && all[i + 2]?.[1] === '-';
-  return `<button class="car ${vowel ? 'vowel' : ''} ${c[1] === '-' ? 'quiet' : ''}" data-i="${i}" aria-label="${c[0]}${c[1] === '-' ? ', silent' : ''}"><b>${c[0]}</b>${magic ? '<i class="arc"></i>' : ''}</button>`;
-};
-
-/* play */
-let G = null, run = 0;
-const later = (f, ms) => { const r = run; setTimeout(() => { if (r === run) f(); }, ms); };
-function begin(words) {
-  run++; G = { q: shuffle(words).slice(0, S.len), n: 0, res: [] };
-  show('play'); next();
-}
-function dots() {
-  $('dots').innerHTML = G.q.map((_, i) => `<i class="${i < G.n ? (G.res[i] ? 'ok' : 'slow') : i === G.n ? 'now' : ''}"></i>`).join('');
-  $('dots').setAttribute('aria-label', `Word ${Math.min(G.n + 1, G.q.length)} of ${G.q.length}`);
-}
-function next() {
-  if (G.n >= G.q.length) return finish();
-  dots(); G.x = G.q[G.n]; G.tapped = new Set(); G.miss = 0; G.phase = 'tap';
-  const t = $('train'); t.className = 'train in'; t.innerHTML = G.x.c.map(carHTML).join('') + ENGINE;
-  t.offsetWidth; t.className = 'train'; $('act').innerHTML = '';
-  $('say').textContent = 'Tap each car and say its sound.'; mark();
-}
-const carEls = () => [...$('train').querySelectorAll('.car')];
-const mark = () => { const i = G.x.c.findIndex((_, i) => !G.tapped.has(i)); carEls().forEach((e, k) => { e.classList.toggle('next', k === i); e.classList.toggle('done', G.tapped.has(k)); }); };
-function hop(i) {
-  const e = carEls()[i], c = G.x.c[i]; e.classList.remove('hop'); e.offsetWidth; e.classList.add('hop');
-  if (c[1] === '-' || !Sound.sound(c[1], S.voice)) Sound.fx.tap();
-}
-$('train').addEventListener('click', e => {
-  const b = e.target.closest('.car'); if (!b || G.phase === 'gone') return;
-  const i = +b.dataset.i; hop(i);
-  if (G.phase !== 'tap') return;
-  G.tapped.add(i); mark();
-  if (G.x.c[i][1] === '-') $('say').textContent = 'This e is silent. It makes the vowel say its name!';
-  if (G.tapped.size === G.x.c.length) {
-    G.phase = 'join'; $('act').innerHTML = '<button class="big" id="join">Join the train</button>'; $('join').focus({ preventScroll: true });
-  }
-});
-$('act').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'join') join(); else if (b.id === 'show') reveal(); else if (b.id === 'got') leave(true); else if (b.id === 'notyet') leave(false);
-  else if (b.id === 'hear') Sound.word(G.x.w, S.voice); else if (b.id === 'this') answer(G.sel);
-  else if (b.dataset.w && G.phase === 'pick') {
-    if (G.listen) { G.sel = b; Sound.word(b.dataset.w, S.voice); $('act').querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b)); $('this').disabled = false; }
-    else answer(b);
-  }
-});
-function others(x, pool) {
-  const v = y => y.c.find(c => 'aeiou'.includes(c[0].toLowerCase()))[1], end = y => y.c.slice(1).map(c => c[1]).join();
-  const near = y => (y.c[0][1] === x.c[0][1] ? 2 : 0) + (v(y) === v(x) ? 2 : 0) + (end(y) === end(x) ? 2 : 0) + Math.random() * 2;
-  const got = [];
-  for (const [y] of pool.filter(y => y.w !== x.w).map(y => [y, near(y)]).sort((a, b) => b[1] - a[1]))
-    if (got.length < 2 && ![x, ...got].some(z => !G.listen && clash(z.w, y.w))) got.push(y);
-  return got;
-}
-function join() {
-  $('train').classList.add('joined'); carEls().forEach(c => c.classList.remove('done', 'next')); Sound.fx.join();
-  if (S.who === 'class') {
-    G.phase = 'read'; $('say').textContent = 'Read the word together!';
-    $('act').innerHTML = '<button class="big" id="show">Show the answer</button>'; $('show').focus({ preventScroll: true }); return;
-  }
-  G.phase = 'pick'; G.listen = !G.x.p; G.sel = null;
-  const o = shuffle([G.x, ...others(G.x, G.listen ? heard() : W.filter(y => y.p))]);
-  $('say').textContent = G.listen ? 'Read the word. Listen, then choose the one that matches.' : 'Read the word. Which picture is it?';
-  $('act').innerHTML = `<div class="picks">${o.map((y, i) => `<button data-w="${y.w}" aria-label="${G.listen ? 'Listen to choice' : 'Picture'} ${i + 1}">${G.listen ? EAR : y.p}</button>`).join('')}</div>${G.listen ? '<p style="margin-top:14px"><button class="big" id="this" disabled>It’s this one</button></p>' : ''}`;
-}
-function answer(b) {
-  if (!b || G.phase !== 'pick') return;
-  if (b.dataset.w === G.x.w) {
-    G.phase = 'gone'; b.classList.add('right'); $('say').innerHTML = `Yes! <span class="word">${G.x.w}</span>`; Sound.fx.good();
-    later(() => Sound.word(G.x.w, S.voice), 380); later(() => go(G.miss === 0), 1700); return;
-  }
-  G.miss++; b.classList.remove('on'); b.classList.add('bad'); b.disabled = true; Sound.fx.bad(); G.sel = null; if ($('this')) $('this').disabled = true;
-  $('say').textContent = 'Not that one. Say each sound again, then try.';
-  G.x.c.forEach((_, i) => later(() => { if (G.phase === 'pick') hop(i); }, 500 + i * 650));
-}
-function reveal() {
-  G.phase = 'judge'; Sound.word(G.x.w, S.voice); $('say').textContent = 'Did the class read it?';
-  $('act').innerHTML = `<div class="reveal" style="justify-content:center">${G.x.p ? `<span>${G.x.p}</span>` : ''}<span class="word">${G.x.w}</span></div><div class="steps" style="margin-top:12px">${!Sound.canSay(G.x.w, S.voice) ? '' : '<button id="hear">Hear it again</button>'}<button id="notyet">Practice again later</button><button class="big" id="got">Yes, we read it!</button></div>`;
-  $('got').focus({ preventScroll: true });
-}
-function leave(ok) { if (G.phase !== 'judge') return; G.phase = 'gone'; if (ok) Sound.fx.good(); $('act').innerHTML = ''; $('say').textContent = ok ? 'All aboard!' : 'We’ll practice that one again.'; go(ok); }
-function go(ok) { G.res.push(ok); G.n++; dots(); $('train').classList.add('out'); later(next, 1050); }
-function finish() {
-  const ok = G.q.filter((_, i) => G.res[i]), ag = G.q.filter((_, i) => !G.res[i]), li = l => l.map(x => `<li>${x.w}</li>`).join('');
-  $('endt').textContent = ag.length ? 'The train has arrived!' : 'Perfect ride!';
-  $('okh').textContent = `${ok.length} of ${G.q.length} read ${S.who === 'class' ? 'together' : 'on the first try'}`;
-  $('okw').innerHTML = li(ok); $('agw').innerHTML = li(ag); $('agbox').hidden = $('retry').hidden = !ag.length;
-  G.ag = ag; show('end');
-}
-$('start').onclick = () => begin(playable());
-$('again').onclick = () => begin(playable());
-$('retry').onclick = () => begin(G.ag);
-$('quit').onclick = $('change').onclick = () => { run++; Sound.stop(); setup(); show('setup'); };
-
-/* recording */
-let live = null;
-function recView() {
-  const one = (key, big, small) => `<div data-k="${key}"><span><strong>${big}</strong>${small ? `<small>${small}</small>` : ''}</span>${Sound.rec[key] && live !== key ? '<button data-a="play">Play</button>' : ''}<button data-a="rec" class="${live === key ? 'live' : ''}">${live === key ? 'Stop' : Sound.rec[key] ? 'Redo' : 'Record'}</button></div>`;
-  $('rs').innerHTML = Sound.SOUNDS.map(([k, l, ex]) => one('sound:' + k, l, 'as in ' + ex)).join('');
-  $('rw').innerHTML = chosen().filter(x => !S.off.includes(x.w)).map(x => one('word:' + x.w, x.w, '')).join('') || 'No words chosen.';
-}
-const msg = t => { $('micmsg').textContent = t; $('micmsg').hidden = !t; };
-$('recs').addEventListener('click', async e => {
-  const b = e.target.closest('[data-a]'); if (!b) return;
-  const key = b.closest('[data-k]').dataset.k;
-  if (b.dataset.a === 'play') return Sound.play(key);
-  if (live) return Sound.stopRecord();
-  live = key; msg(''); Sound.stop();
-  try { const p = Sound.record(key); recView(); await p; }
-  catch { msg('The microphone isn’t available here. Open the copy on your computer in Chrome or Edge and allow the microphone.'); }
-  live = null; recView();
-});
-$('openrec').onclick = () => { recView(); show('recs'); };
-$('recdone').onclick = () => { Sound.stopRecord(); setup(); show('setup'); };
-$('export').onclick = () => {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Sound.exportFile()], { type: 'text/javascript' })); a.download = 'voice.js'; a.click();
-  msg('Your browser should now download voice.js. Put it in the Website folder in place of the old one, and your voice goes wherever the site goes.');
-};
-
-$('demo').innerHTML = $('demo2').innerHTML = [['t'],['r'],['ai'],['n']].map((c, i) => `<div class="car ${i === 2 ? 'vowel' : ''}"><b>${c[0]}</b></div>`).join('') + ENGINE;
-const fresh = () => { if (!$('setup').hidden) setup(); };
-setup(); Sound.onVoices(fresh); Sound.ready.then(() => { fresh(); if (!$('recs').hidden) recView(); });
-}
-</script></body></html>
+<h1>Phonics games</h1>
+<section id="worlds"></section>
+<main>
+<a href="word-train.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#8fdcf0" d="M0-400h600v800H0z"/><circle cx="500" cy="80" r="42" fill="#ffd23f"/><path fill="#2f9fc6" d="M0 210h600v190H0z"/><path d="M0 250q160-90 330-20 140 50 270-10v180H0z" fill="#58b368"/><path fill="#d3b98d" d="M0 340h600v60H0z"/><path fill="#17324d" d="M0 336h600v8H0z"/>
+<g font-family="Andika,Comic Sans MS,sans-serif" font-weight="700" font-size="74" fill="#fff" text-anchor="middle"><rect x="60" y="210" width="100" height="100" rx="12" fill="#1b6fb8"/><text x="110" y="280">c</text><rect x="172" y="210" width="100" height="100" rx="12" fill="#e4402f"/><text x="222" y="280">a</text><rect x="284" y="210" width="100" height="100" rx="12" fill="#1b6fb8"/><text x="334" y="280">t</text></g>
+<rect x="396" y="186" width="60" height="124" rx="8" fill="#e4402f"/><rect x="390" y="176" width="72" height="14" rx="6" fill="#17324d"/><rect x="408" y="204" width="36" height="34" rx="5" fill="#d4f3f6"/><rect x="450" y="230" width="98" height="80" rx="24" fill="#ffd23f"/><path d="M506 196h24l-4 40h-16z" fill="#17324d"/><circle cx="492" cy="258" r="5" fill="#17324d"/><circle cx="522" cy="258" r="5" fill="#17324d"/><path d="M496 272q11 10 22 0" stroke="#17324d" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g fill="#26333d"><circle cx="86" cy="318" r="18"/><circle cx="134" cy="318" r="18"/><circle cx="198" cy="318" r="18"/><circle cx="246" cy="318" r="18"/><circle cx="310" cy="318" r="18"/><circle cx="358" cy="318" r="18"/><circle cx="426" cy="312" r="24"/><circle cx="484" cy="318" r="18"/><circle cx="528" cy="318" r="18"/></g></svg>
+<div><h2>Word Train</h2><p>Join the sounds and read the word. For one student or the whole class.</p></div></a>
+<a href="class-escape.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#f7a072" d="M0-400h600v800H0z"/><path fill="#ffd9a8" d="M0 120h600v280H0z"/><circle cx="450" cy="90" r="38" fill="#fff6df"/><path d="M0 260L130 110l100 100L350 60l250 220v120H0z" fill="#5a8f9e"/><path d="M350 60l-54 68 30-10 26 24 24-22 40 12z" fill="#f7fcff"/><path d="M0 230l600 90v80H0z" fill="#f7fcff"/>
+<circle cx="150" cy="180" r="92" fill="#f7fcff"/><path d="M150 272a92 92 0 0 0 86-122q-14 88-122 114 16 8 36 8z" fill="#bcd8e5"/><path d="M112 150l30 14M196 150l-30 14" stroke="#12403c" stroke-width="10" stroke-linecap="round"/><circle cx="132" cy="178" r="8" fill="#12403c"/><circle cx="176" cy="178" r="8" fill="#12403c"/><path d="M120 206q34-18 70 0-4 28-35 28t-35-28z" fill="#12403c"/>
+<g transform="translate(330 170) rotate(7)"><g><path d="M28 92q0-40 24-40t24 40z" fill="#1b6fb8"/><circle cx="52" cy="38" r="21" fill="#f3c39b"/><path d="M30 34q0-27 22-27t22 27z" fill="#ffc93c"/><path d="M88 92q0-40 24-40t24 40z" fill="#1d6b5b"/><circle cx="112" cy="38" r="21" fill="#a86b45"/><path d="M90 34q0-27 22-27t22 27z" fill="#cf2f45"/><g fill="#12403c"><circle cx="57" cy="43" r="3"/><circle cx="67" cy="43" r="3"/><circle cx="117" cy="43" r="3"/><circle cx="127" cy="43" r="3"/></g></g><path d="M6 86h170v24H20q-14 0-14-14z" fill="#cf2f45"/><path d="M4 130h170q26 0 28-30M44 110v18M144 110v18" stroke="#6b4630" stroke-width="8" fill="none" stroke-linecap="round"/></g></svg>
+<div><h2>Class Escape</h2><p>Open doors, read and spell, and outrun the giant snowball. For the whole class.</p></div></a>
+<a href="team-doors.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#e9b872" d="M0-400h600v800H0z"/><path d="M0 60h600M0 130h600M0 200h600M0 270h600M80 60v70M240 60v70M400 60v70M560 60v70M160 130v70M320 130v70M480 130v70" stroke="#d69c55" stroke-width="4"/><path fill="#6b3a22" d="M0 0h600v26H0zM0 340h600v60H0z"/><path d="M56 340V214q0-54 54-54t54 54v126z" fill="#f3d6a4"/><path d="M67 340V218q0-46 43-46t43 46v122z" fill="#cf2f45"/><circle cx="138" cy="262" r="6" fill="#ffc93c"/><path d="M246 340V214q0-54 54-54t54 54v126z" fill="#f3d6a4"/><path d="M257 340V218q0-46 43-46t43 46v122z" fill="#1d6b5b"/><circle cx="328" cy="262" r="6" fill="#ffc93c"/><path d="M436 340V214q0-54 54-54t54 54v126z" fill="#f3d6a4"/><path d="M447 340V218q0-46 43-46t43 46v122z" fill="#1b6fb8"/><circle cx="518" cy="262" r="6" fill="#ffc93c"/><g transform="translate(130 236) scale(1.35)"><path d="M12 104q-6-78 48-86 54 8 48 86-12 6-18-4-10 10-20 0-10 10-20 0-10 10-20 0-6 10-18 4z" fill="#7fd0ff"/><circle cx="46" cy="52" r="12" fill="#fff"/><circle cx="76" cy="52" r="12" fill="#fff"/><circle cx="48" cy="53" r="6" fill="#2a1420"/><circle cx="78" cy="53" r="6" fill="#2a1420"/><path d="M44 74q17 16 34 0z" fill="#17324d"/></g><g transform="translate(330 236) scale(1.35)"><path d="M28 34L14 4l32 18zM92 34l14-30-32 18z" fill="#fff3cf"/><path d="M14 104V56q0-40 46-40t46 40v48z" fill="#9bdc6a"/><circle cx="60" cy="42" r="15" fill="#fff"/><circle cx="61" cy="43" r="7" fill="#2a1420"/><path d="M40 74h40" stroke="#2a1420" stroke-width="5" stroke-linecap="round"/><path d="M46 74l6-11 6 11zM64 74l6-11 6 11z" fill="#fff"/></g></svg>
+<div><h2>Team Doors</h2><p>Monster teams take turns, dodge traps and win hearts. For two to four teams.</p></div></a>
+<a href="tower-builder.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#8fe0d6" d="M0-400h600v800H0z"/><path d="M40 120q-10-24 18-26 8-24 34-16 26-6 28 18 22 2 14 24zM450 190q-10-22 16-24 8-22 32-14 24-6 26 16 20 2 12 22z" fill="#fff"/><path fill="#58b368" d="M0 350h600v50H0z"/><path d="M300 78V34" stroke="#6b4630" stroke-width="6"/><path d="M303 34l40 11-40 12z" fill="#ffd23f"/><path d="M168 116l56-46h152l56 46z" fill="#d12f4f"/><path d="M180 112h240v80H180z" fill="#ff8a70"/><rect x="196" y="121" width="208" height="65" rx="5" fill="#ffe7c2"/><g transform="translate(212 126) scale(.56)"><path d="M12 104q-6-78 48-86 54 8 48 86-12 6-18-4-10 10-20 0-10 10-20 0-10 10-20 0-6 10-18 4z" fill="#7fd0ff"/><circle cx="46" cy="52" r="12" fill="#fff"/><circle cx="76" cy="52" r="12" fill="#fff"/><circle cx="48" cy="53" r="6" fill="#2a1420"/><circle cx="78" cy="53" r="6" fill="#2a1420"/><path d="M44 74q17 16 34 0z" fill="#17324d"/></g><path d="M350 121v14" stroke="#2b2350" stroke-width="3"/><path d="M334 148q0-15 16-15t16 15z" fill="#ffd23f"/><path d="M180 186h240v6H180z" fill="#fffaf3"/><path d="M180 192h240v80H180z" fill="#4f9be0"/><rect x="196" y="201" width="208" height="65" rx="5" fill="#d6efff"/><rect x="224" y="212" width="150" height="48" rx="6" fill="#4cc3e8"/><path d="M258 232l18-9q14 9 0 18zl-10-8v16z" fill="#ff8a3d"/><path d="M340 240l-18-9q-14 9 0 18zl10-8v16z" fill="#ffd23f"/><path d="M180 266h240v6H180z" fill="#fffaf3"/><path d="M180 272h240v80H180z" fill="#8a6fd1"/><rect x="196" y="281" width="208" height="65" rx="5" fill="#efe4ff"/><rect x="270" y="286" width="60" height="60" rx="4" fill="#d12f4f"/><circle cx="318" cy="318" r="4" fill="#ffd23f"/><path d="M216 296h36v24h-36zM348 296h36v24h-36z" fill="#ffd23f"/><path d="M180 346h240v6H180z" fill="#fffaf3"/></svg>
+<div><h2>Tower Builder</h2><p>Every correct answer adds a floor. Each class keeps its own tower.</p></div></a>
+<a href="frog-hop.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6dbb4a" d="M0-400h600v800H0z"/><path fill="#1794a5" d="M0 50h600v250H0z"/><path fill="#e3cf8f" d="M0 44h600v10H0zM0 296h600v10H0z"/><path d="M30 90q15-10 30 0t30 0M470 280q15-10 30 0t30 0" stroke="#45b5c0" stroke-width="5" fill="none" stroke-linecap="round"/><g font-family="Andika,Comic Sans MS,sans-serif" font-weight="700" font-size="56" fill="#fff" text-anchor="middle"><rect x="40" y="74" width="136" height="70" rx="35" fill="#8a5230"/><path d="M156 80a30 30 0 0 1 0 58z" fill="#e8c38f"/><text x="98" y="127">m</text><rect x="232" y="74" width="136" height="70" rx="35" fill="#8a5230"/><path d="M348 80a30 30 0 0 1 0 58z" fill="#e8c38f"/><text x="290" y="127">g</text><rect x="424" y="74" width="136" height="70" rx="35" fill="#8a5230"/><path d="M540 80a30 30 0 0 1 0 58z" fill="#e8c38f"/><text x="482" y="127">t</text><rect x="-30" y="166" width="136" height="70" rx="35" fill="#8a5230"/><path d="M86 172a30 30 0 0 1 0 58z" fill="#e8c38f"/><text x="28" y="219">i</text><rect x="162" y="166" width="136" height="70" rx="35" fill="#8a5230"/><path d="M278 172a30 30 0 0 1 0 58z" fill="#e8c38f"/><text x="220" y="219">o</text><rect x="354" y="166" width="136" height="70" rx="35" fill="#8a5230"/><path d="M470 172a30 30 0 0 1 0 58z" fill="#e8c38f"/><text x="412" y="219">a</text></g><g transform="translate(222 240) scale(1.5)"><g fill="none" stroke="#3f9a2f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M30 70L10 62l4 28M70 70l20-8-4 28M32 42L14 34l2-20M68 42l18-8-2-20"/></g><ellipse cx="50" cy="55" rx="28" ry="35" fill="#7ed348"/><path d="M50 40v42M38 46q-4 16 2 32M62 46q4 16-2 32" stroke="#3f9a2f" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="34" cy="26" r="12" fill="#7ed348"/><circle cx="66" cy="26" r="12" fill="#7ed348"/><circle cx="34" cy="24" r="8" fill="#fff"/><circle cx="66" cy="24" r="8" fill="#fff"/><circle cx="35" cy="21" r="4.5" fill="#123524"/><circle cx="65" cy="21" r="4.5" fill="#123524"/></g></svg>
+<div><h2>Frog Hop</h2><p>Hop on the logs to spell words or follow ABC order. For one student or the class.</p></div></a>
+<a href="rocket-blast.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2d1450" d="M0-400h600v1200H0z"/><circle cx="620" cy="20" r="230" fill="#5a1c66"/><g fill="#ffe9c9"><circle cx="40" cy="60" r="3"/><circle cx="170" cy="30" r="3"/><circle cx="250" cy="120" r="3"/><circle cx="420" cy="50" r="3"/><circle cx="560" cy="90" r="3"/><circle cx="90" cy="330" r="3"/><circle cx="390" cy="340" r="3"/><circle cx="520" cy="300" r="3"/><circle cx="210" cy="250" r="3"/></g><g transform="translate(225 105) rotate(8 60 75) scale(1.5)"><path d="M42 118q18 60 36 0z" fill="#ff8a2b"/><path d="M50 118q10 34 20 0z" fill="#ffe27a"/><path d="M24 78L2 116l28-6zM96 78l22 38-28-6z" fill="#8e1630"/><path d="M60 0q38 40 32 118H28Q22 40 60 0z" fill="#fff8f4"/><path d="M60 0q20 20 28 44H32Q40 20 60 0z" fill="#d6304a"/><path d="M28 106h64v12H28z" fill="#d6304a"/><circle cx="60" cy="74" r="25" fill="#ffb238"/><circle cx="60" cy="74" r="20" fill="#3b2a66"/><g transform="translate(43 58) scale(.28)"><path d="M12 104q-6-78 48-86 54 8 48 86-12 6-18-4-10 10-20 0-10 10-20 0-10 10-20 0-6 10-18 4z" fill="#7fd0ff"/><circle cx="46" cy="52" r="12" fill="#fff"/><circle cx="76" cy="52" r="12" fill="#fff"/><circle cx="48" cy="53" r="6" fill="#2a1420"/><circle cx="78" cy="53" r="6" fill="#2a1420"/><path d="M44 74q17 16 34 0z" fill="#17324d"/></g></g><g transform="translate(60 110) scale(1.2)"><path d="M50 2l22 5 18 16 8 26-7 25-18 18-25 6-24-7L7 73 2 47l8-25L28 7z" fill="#ffc98a"/><path d="M98 49l-7 25-18 18-25 6-24-7L7 73q36 14 62-8 20-18 21-42z" fill="#e39a4d"/><text x="50" y="66" font-family="Andika,Comic Sans MS,sans-serif" font-weight="700" font-size="48" fill="#2a1238" text-anchor="middle">a</text></g><g transform="translate(440 140) scale(1.15)"><path d="M50 2l22 5 18 16 8 26-7 25-18 18-25 6-24-7L7 73 2 47l8-25L28 7z" fill="#9fe0cf"/><path d="M98 49l-7 25-18 18-25 6-24-7L7 73q36 14 62-8 20-18 21-42z" fill="#66b8a4"/><text x="50" y="66" font-family="Andika,Comic Sans MS,sans-serif" font-weight="700" font-size="48" fill="#2a1238" text-anchor="middle">sh</text></g></svg>
+<div><h2>Rocket Blast</h2><p>Blast the meteor with the right letter, sound or word. For one student.</p></div></a>
+<a href="snake.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffdbe6" d="M0-400h600v1200H0z"/><path d="M20 30h160v90M260 30v90h110M540 20v130h-60M20 130v130h90M190 190h170M540 250v120M20 370h480" stroke="#b8336a" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Andika,Comic Sans MS,sans-serif" font-weight="700" font-size="54" fill="#fff" text-anchor="middle"><circle cx="150" cy="310" r="42" fill="#0a6b45"/><circle cx="222" cy="310" r="42" fill="#0c7f52"/><text x="222" y="328">p</text><circle cx="294" cy="310" r="42" fill="#0a6b45"/><text x="294" y="328">i</text><circle cx="366" cy="310" r="42" fill="#0c7f52"/><text x="366" y="328">g</text><circle cx="440" cy="100" r="36" fill="#fff" stroke="#b8336a" stroke-width="5"/><text x="440" y="117" fill="#2b1420">t</text><circle cx="90" cy="90" r="36" fill="#fff" stroke="#b8336a" stroke-width="5"/><text x="90" y="107" fill="#2b1420">a</text></g><g transform="translate(392 316) rotate(-90) scale(.96)"><path d="M92 50h20m0 0l10-8m-10 8l10 8" stroke="#d92f3d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 50Q8 10 50 10q48 4 48 40T50 90Q8 90 8 50z" fill="#12a66a"/><circle cx="62" cy="26" r="15" fill="#fff"/><circle cx="62" cy="74" r="15" fill="#fff"/><circle cx="67" cy="27" r="7.500" fill="#2b1420"/><circle cx="67" cy="73" r="7.500" fill="#2b1420"/><circle cx="88" cy="43" r="2.500" fill="#0a6b45"/><circle cx="88" cy="57" r="2.500" fill="#0a6b45"/></g></svg>
+<div><h2>Snake</h2><p>Move through the maze and eat the letters to spell the word. For one student or the class.</p></div></a>
+<a href="story-hunt.html"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f28c38" d="M0-400h600v1200H0z"/><rect x="40" y="56" width="520" height="296" rx="16" fill="#7a2f12"/><rect x="54" y="70" width="246" height="268" fill="#a9e0ee"/><rect x="300" y="70" width="246" height="268" fill="#fffaf0"/><path d="M54 270q120-34 246-6v74H54z" fill="#83c65c"/><circle cx="252" cy="116" r="24" fill="#ffd23f"/><g transform="translate(120 292) scale(1.05)"><rect x="-20" y="-16" width="12" height="16" rx="5" fill="#e88aa0"/><rect x="8" y="-16" width="12" height="16" rx="5" fill="#e88aa0"/><ellipse cy="-38" rx="32" ry="30" fill="#f7a8ba"/><path d="M-31-40Q0-28 31-40 30-10 0-8-30-10-31-40z" fill="#3b7fc4"/><path d="M-26-96l4-24 20 14zM26-96l-2-24-20 14z" fill="#e88aa0"/><circle cy="-84" r="28" fill="#f7a8ba"/><circle cx="-12" cy="-90" r="4" fill="#2a2230"/><circle cx="12" cy="-90" r="4" fill="#2a2230"/><ellipse cy="-78" rx="12" ry="9" fill="#e88aa0"/><circle cx="-4" cy="-78" r="2.5" fill="#a84a62"/><circle cx="4" cy="-78" r="2.5" fill="#a84a62"/><path d="M-7-66q7 8 14 0" stroke="#2a2230" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(222 292) scale(1.05)"><rect x="-20" y="-16" width="12" height="16" rx="5" fill="#e88aa0"/><rect x="8" y="-16" width="12" height="16" rx="5" fill="#e88aa0"/><ellipse cy="-38" rx="32" ry="30" fill="#f7a8ba"/><path d="M-31-40Q0-28 31-40 30-10 0-8-30-10-31-40z" fill="#3f9a5f"/><path d="M-26-96l4-24 20 14zM26-96l-2-24-20 14z" fill="#e88aa0"/><circle cy="-84" r="28" fill="#f7a8ba"/><circle cx="-12" cy="-90" r="4" fill="#2a2230"/><circle cx="12" cy="-90" r="4" fill="#2a2230"/><ellipse cy="-78" rx="12" ry="9" fill="#e88aa0"/><circle cx="-4" cy="-78" r="2.5" fill="#a84a62"/><circle cx="4" cy="-78" r="2.5" fill="#a84a62"/><path d="M-7-66q7 8 14 0" stroke="#2a2230" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M300 70v268" stroke="#f0dcb8" stroke-width="6"/><rect x="330" y="222" width="100" height="58" rx="10" fill="#ffd04a"/><g font-family="Andika,Comic Sans MS,sans-serif" font-weight="700" font-size="44" fill="#23304f"><text x="336" y="154">Three</text><text x="336" y="210">little</text><text x="340" y="264">p<tspan fill="#c4302b">i</tspan>gs</text></g></svg>
+<div><h2>Story Hunt</h2><p>Read an old tale and tap the words with the sound. For one student or the class.</p></div></a>
+</main></body></html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Team Doors</title>
+<meta name="claude:search" content="Team Doors, a phonics team game for a big screen. Two to four monster teams take turns opening castle doors, then read, spell or complete the word to win hearts. Some doors hide traps and treasure. The teacher decides if each answer is right. Bright illustrated sandstone castle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+<style>
+:root{color-scheme:light;--ink:#4a2415;--snow:#fff8ea;--shade:#ecd3a8;--btn:#f6e2bd;--red:#c4302b;--deep:#871b1a;--blue:#1b6fb8;--gold:#ffc93c;--pine:#8c3a1c;--stone:#e2ab66}
+/* castle */
+.hall{position:relative;overflow:hidden;background:#e9b872 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Cpath d='M0 1h160M0 41h160M40 1v40M120 1v40M0 41v40M80 41v40' stroke='%23d69c55' stroke-width='3'/%3E%3C/svg%3E")}
+.beam{position:absolute;inset:0 0 auto;height:14px;background:#6b3a22}
+#teams,.line{display:flex;justify-content:center;gap:clamp(8px,2vw,28px);height:100%;padding:0 12px}
+.team{position:relative;flex:1;max-width:270px;background:var(--t);color:#fff;text-align:center;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;padding:18px 8px clamp(20px,4vh,34px);height:86%;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);transition:height .35s,opacity .35s;opacity:.82}
+.team.now{height:100%;opacity:1;box-shadow:inset 0 0 0 5px var(--gold)}
+.team svg{height:100%;width:100%;overflow:visible}
+.team b{font-weight:600;font-size:clamp(16px,2.6vh,24px);line-height:1.15;overflow-wrap:anywhere}
+.team .h{font-size:clamp(20px,3.6vh,34px);line-height:1.15;display:flex;gap:6px;align-items:center;justify-content:center}.team .h svg{width:1em;height:1em}
+.team.up svg.m{animation:up .7s}@keyframes up{40%{transform:translateY(-14%) rotate(-6deg)}70%{transform:rotate(5deg)}}
+.team.down svg.m{animation:down .6s}@keyframes down{30%{transform:translateX(-8%)}60%{transform:translateX(8%)}}
+#setup .hall,#end .hall{height:clamp(270px,40vw,400px)}
+#setup h1,#end h1{position:absolute;z-index:2;left:0;right:0;bottom:16px;text-align:center;padding:0 16px}
+#setup .home{position:absolute;z-index:3;left:16px;top:24px;background:var(--snow);padding-top:10px}
+.line{height:76%}.line .team{padding-bottom:42px}.line .team{max-width:190px;opacity:1;height:100%}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.names label{display:flex;gap:10px;align-items:center;background:var(--t);border-radius:14px;padding:6px 10px 6px 6px}.names svg{width:52px;height:48px;flex:none}
+input{font:inherit;color:var(--ink);background:var(--snow);border:0;border-radius:10px;min-height:44px;width:100%;padding:4px 12px}
+/* game */
+#play{height:100dvh;min-height:560px;display:grid;grid-template-rows:auto 32% minmax(0,1fr)}
+.top{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px}.top button{color:var(--ink)}.top button:disabled{opacity:.45;cursor:default}
+#turn{flex:1;text-align:right;font-size:clamp(18px,2.8vh,24px)}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vh,12px) clamp(6px,2vw,30px);padding:clamp(8px,1.4vh,14px) clamp(8px,3vw,44px);background:#b87a45}
+.door{position:relative;padding:0;min-height:0;overflow:hidden;background:repeating-linear-gradient(90deg,#0000 0 22%,#0003 22% 24%),var(--c);color:#fff;font-size:clamp(20px,4.6vh,40px);font-weight:600;border:solid #f3d6a4;border-width:clamp(5px,1vh,9px) clamp(5px,1vh,9px) 0;border-radius:42% 42% 0 0/70% 70% 0 0}
+.door::after{content:"";position:absolute;right:12%;top:56%;width:clamp(8px,1.6vh,13px);aspect-ratio:1;border-radius:50%;background:var(--gold)}
+.door:hover:not(:disabled){filter:brightness(1.14)}.door:disabled{background:#4a2415;cursor:default}.door:disabled::after{display:none}
+.door svg{height:58%;display:block;margin:auto}
+#ask{background:var(--snow)}
+#rank{display:grid;gap:8px;margin:0;padding:0;list-style:none}#rank li{display:flex;gap:14px;align-items:center;background:var(--t);color:#fff;border-radius:14px;padding:8px 18px;font-size:22px}#rank span{margin-left:auto;display:flex;gap:6px;align-items:center}#rank svg{width:24px;height:24px}
+@media(max-width:600px){.door{font-size:17px}.door::after{display:none}#board{padding-inline:6px}#teams{gap:4px;padding:0 4px}.team{padding-inline:3px}#turn{flex-basis:100%;text-align:left}.line .team:nth-child(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){.team,.team svg.m{animation:none!important;transition:none}}
+</style></head><body>
+
+<main id="setup">
+  <div class="hall"><div class="beam"></div><a class="home" href="index.html">All games</a><div class="line" id="demo"></div><h1>Team Doors</h1></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>Which words?</h2><div class="opts" id="by"></div>
+      <div id="lessonbox"><div class="lessons" id="lessons"></div><div class="row" id="mix"></div></div>
+      <div class="lines" id="skills"></div>
+      <details><summary>Choose exact words</summary><div class="row" id="exact"></div></details></section>
+    <section><h2>How many teams?</h2><div class="row" id="n"></div><div class="names" id="names"></div></section>
+    <section id="kbox"><h2>What will students do?</h2><div class="opts" id="kinds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div></section>
+    <div class="two">
+      <section><h2>Turns for each team</h2><div class="row" id="rounds"></div></section>
+      <section><h2>Whose voice?</h2><div class="opts" id="voice"></div></section>
+    </div>
+  </div></div>
+  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Open the castle</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="top"><button id="quit">Stop</button><button id="undo">Undo</button><button id="full">Full screen</button><p id="turn" role="status"></p></div>
+  <div class="hall"><div class="beam"></div><div id="teams"></div></div>
+  <div id="board"></div>
+  <div id="ask" hidden></div>
+</main>
+
+<main id="end" hidden>
+  <div class="hall"><div class="beam"></div><div class="line" id="win"></div><h1 id="endt" tabindex="-1"></h1></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>Hearts</h2><ol id="rank"></ol></section>
+    <section id="okbox"><h2>Words you know</h2><ul class="words" id="okw"></ul></section>
+    <section id="agbox"><h2>Practice these again</h2><ul class="words again" id="agw"></ul></section>
+    <div class="steps" style="justify-content:flex-start"><button class="big" id="again">Play again</button><button id="undo2">Undo last answer</button><button id="change">Change words</button></div>
+  </div></div>
+</main>
+
+<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="bits.js"></script><script src="picker.js"></script><script src="monsters.js"></script><script src="doors.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const HEART = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36C4 24 2 17 2 12 2 2 15 1 20 10 25 1 38 2 38 12c0 5-2 12-18 24z" fill="#ff5a5f" stroke="#fff" stroke-width="3"/></svg>';
+const TEAMS = window.MONSTERS;
+const S = { by: 'lesson', lesson: 2, mix: false, skills: ['2.1'], off: [], kinds: ['read','spell','miss'], voice: 'teacher', n: 2, names: TEAMS.map(t => t[0]), rounds: 5 };
+const START = 3; let G = null;
+const banner = (i, h, cls = '') => `<div class="team ${cls}" style="--t:${TEAMS[i][1]}">${TEAMS[i][2]}<b>${esc(name(i))}</b>${h === undefined ? '' : `<div class="h" aria-label="${h} hearts">${HEART}${h}</div>`}</div>`;
+const name = i => S.names[i]?.trim() || TEAMS[i][0];
+const D = Doors({ S, key: 'team-doors', judged, icons: { ok: HEART, no: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8l24 24M32 8L8 32" stroke="#c98d5a" stroke-width="7" stroke-linecap="round"/></svg>' },
+  gifts: { trap: [6, 'Trap! A correct answer is safe and wins a heart. A miss loses one.'], gold: [4, 'Treasure! A correct answer wins 2 hearts.'], grab: [3, 'Sneaky! A correct answer takes a heart from the team in the lead.'], share: [2, 'Party! A correct answer gives every team a heart.'] },
+  setup() {
+    const row = (id, a, v) => $(id).innerHTML = a.map(n => `<button data-v="${n}" aria-pressed="${n === v}">${n}</button>`).join('');
+    row('n', [2, 3, 4], S.n); row('rounds', [3, 4, 5, 6], S.rounds);
+    if ($('names').children.length !== S.n) $('names').innerHTML = TEAMS.slice(0, S.n).map((t, i) => `<label style="--t:${t[1]}">${t[2]}<input id="name${i}" data-i="${i}" maxlength="14" aria-label="Name of team ${i + 1}" value="${esc(name(i))}" autocomplete="off"></label>`).join('');
+  } });
+D.on('n', v => S.n = +v); D.on('rounds', v => S.rounds = +v);
+$('names').addEventListener('input', e => { S.names[e.target.dataset.i] = e.target.value; D.keep(); });
+$('demo').innerHTML = TEAMS.map((t, i) => `<div class="team" style="--t:${t[1]}">${t[2]}</div>`).join('');
+
+function begin() { G = { h: Array(S.n).fill(START), t: 0, last: null }; D.start(); D.show('play'); hud(); }
+function hud(moved = {}) {
+  const i = G.t % S.n, total = S.n * S.rounds;
+  $('teams').innerHTML = G.h.map((h, k) => banner(k, h, (k === i ? 'now ' : '') + (moved[k] > 0 ? 'up' : moved[k] < 0 ? 'down' : ''))).join('');
+  $('turn').textContent = G.t < total ? `${name(i)}’s turn, round ${(G.t / S.n | 0) + 1} of ${S.rounds}` : '';
+  $('undo').disabled = !G.last;
+}
+function judged(ok, g) {
+  const i = G.t % S.n, was = [...G.h]; G.last = { h: was, t: G.t };
+  if (!ok) { if (g === 'trap') G.h[i] = Math.max(0, G.h[i] - 1); }
+  else if (g === 'share') G.h = G.h.map(h => h + 1);
+  else {
+    G.h[i] += g === 'gold' ? 2 : 1;
+    if (g === 'grab') { const o = G.h.map((h, k) => k === i ? -1 : h), k = o.indexOf(Math.max(...o)); if (G.h[k] > 0) G.h[k]--; }
+  }
+  G.t++; hud(G.h.map((h, k) => h - was[k])); 
+  if (G.t < S.n * S.rounds) return false;
+  finish(); return true;
+}
+function finish() {
+  const top = Math.max(...G.h), w = G.h.map((h, i) => i).filter(i => G.h[i] === top);
+  $('win').innerHTML = w.map(i => banner(i, G.h[i], 'up')).join('');
+  $('endt').textContent = w.length === 1 ? `${name(w[0])} wins!` : w.length === S.n ? 'Everyone wins!' : `${w.map(name).join(' and ')} win!`;
+  $('rank').innerHTML = G.h.map((h, i) => [h, i]).sort((a, b) => b[0] - a[0]).map(([h, i]) => `<li style="--t:${TEAMS[i][1]}">${esc(name(i))}<span>${HEART}${h}</span></li>`).join('');
+  D.results(); D.show('end'); $('endt').focus({ preventScroll: true });
+}
+const undo = () => { if (!G.last || !D.undo()) return; G.h = G.last.h; G.t = G.last.t; G.last = null; D.show('play'); hud(); };
+$('undo').onclick = $('undo2').onclick = undo;
+$('start').onclick = $('again').onclick = () => begin();
+$('quit').onclick = $('change').onclick = D.quit;
+$('full').onclick = D.full;
+}
+</script></body></html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="themes.js"></script>
+<title>Story Hunt</title>
+<meta name="claude:search" content="Story Hunt, a phonics reading game. Students read short, simple versions of six old tales, page by page, and tap the words that have a letter or a sound, such as sh or the a in cat. Words that only look right are gentle traps. Bright illustrated storybook.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="solo.css">
+<style>
+:root{color-scheme:light;--ink:#23304f;--snow:#fffaf0;--shade:#f0dcb8;--btn:#fdeacb;--red:#c4302b;--deep:#871b1a;--blue:#1b63ad;--gold:#ffd04a;--pine:#a8480f}
+/* setup and end */
+.hero{position:relative;overflow:hidden;height:clamp(250px,34vw,350px);background:#f28c38}
+.hero h1{position:absolute;z-index:2;left:0;right:0;bottom:18px;text-align:center;padding:0 16px}
+.hero .open{position:absolute;left:50%;top:26px;bottom:96px;width:min(620px,100% - 340px);transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;background:var(--snow);border:10px solid #7a2f12;border-radius:14px}
+.hero .open>*{overflow:hidden}.hero .open svg{width:100%;height:100%;display:block}
+.hero .open p{display:grid;place-content:center;text-align:center;border-left:4px solid var(--shade);font:700 clamp(19px,3.4vw,36px)/1.35 Andika,"Comic Sans MS",sans-serif}
+#setup .hero{height:clamp(170px,22vw,240px)}
+#stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+#stories button{padding:0 0 10px;overflow:hidden;line-height:1.25;border:4px solid transparent}#stories button[aria-pressed=true]{border-color:var(--pine)}
+#stories svg{display:block;width:100%;height:auto;margin-bottom:8px}
+#goals{display:grid;gap:14px}.goal{display:grid;grid-template-columns:230px 1fr;gap:8px 16px;align-items:center}.goal .row small{font-size:14px;opacity:.8;margin-left:6px}
+#goals button:disabled{opacity:.4;cursor:default}
+/* game */
+#page{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--snow);min-height:0}
+#art{min-height:0;overflow:hidden}#art svg{display:block;width:100%;height:100%}
+#text{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3vh,28px);padding:16px max(2.4vw,14px);overflow:auto;min-height:0}
+#text p{font:700 clamp(25px,min(3.1vw,6vh),54px)/1.5 Andika,"Comic Sans MS",sans-serif}
+#text p span{display:block}
+.w{font:inherit;color:inherit;background:none;min-height:0;padding:0 .12em;margin:0 -.06em;border-radius:.2em;line-height:1.35}
+.w:hover:not([aria-disabled=true]){background:var(--btn)}
+.w.yes{background:var(--gold);cursor:default}.w.shown{background:none;box-shadow:inset 0 0 0 3px var(--gold);cursor:default}
+.w b{color:var(--blue)}.w b.v{color:var(--red)}
+.w.no{animation:no .4s}@keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+#sign{min-height:clamp(72px,12vh,104px)}#sign .goalt{font-size:clamp(19px,3vh,28px)}#sign .goalt b{font:700 1.25em/1 Andika,sans-serif;background:var(--gold);border-radius:10px;padding:0 .3em}
+#msg{min-width:min(100%,8em)}
+#next{position:static;transform:none;align-self:flex-start}
+@media(max-width:760px),(max-aspect-ratio:1/1){#page{grid-template-columns:minmax(0,1fr);grid-template-rows:min(46%,75vw) minmax(0,1fr)}#art svg{width:auto;max-width:100%;aspect-ratio:4/3;margin:auto}#text{justify-content:flex-start}}
+@media(max-width:700px){.goal{grid-template-columns:1fr}.hero .open{display:none}.hero{height:170px}}
+@media(prefers-reduced-motion:reduce){.w.no{animation:none}}
+</style></head><body>
+
+<main id="setup">
+  <div class="scene hero"><a class="home" href="index.html">All games</a><h1>Story Hunt</h1></div>
+  <div class="panel"><div class="wrap">
+    <section><h2>Pick a story</h2><div id="stories"></div></section>
+    <section><h2>Letters or sounds?</h2><div class="opts fit" id="how"></div></section>
+    <section><h2>What will students look for?</h2><div id="goals"></div></section>
+    <section><h2>Whose voice?</h2><div class="opts fit" id="voice"></div></section>
+    <section><h2>How to play</h2><p>Read the page, then tap every word that fits. Try Look the first time and Listen the second time. In Listen, some words look right but sound different, like <strong>a</strong> in cat and cake.</p></section>
+  </div></div>
+  <div class="bar"><p id="count" role="status"></p><button class="big" id="start">Open the book</button></div>
+</main>
+
+<main id="play" hidden>
+  <div class="top"><button id="quit">Stop</button><button id="full">Full screen</button><div id="dots" role="img"></div></div>
+  <div id="sign"><p class="goalt" id="goalt"></p><p id="msg" role="status"></p><div class="steps"><button id="read">Read to me</button><button id="rest">Show the rest</button></div></div>
+  <div id="page"><div id="art"></div><div id="text"><p id="lines"></p><button class="big" id="next" hidden>Next page</button></div></div>
+</main>
+
+<main id="end" hidden>
+  <div class="scene hero"><div class="open" aria-hidden="true"><div id="demo2"></div><p>The end</p></div><h1 id="endt" tabindex="-1"></h1></div>
+  <div class="panel"><div class="wrap">
+    <section id="okbox"><h2>Words you found</h2><ul class="words" id="okw"></ul></section>
+    <section id="agbox"><h2>Look at these again</h2><ul class="words again" id="agw"></ul></section>
+    <section id="trbox"><h2>These were traps</h2><ul class="words" id="trw"></ul></section>
+    <div class="steps" style="justify-content:flex-start"><button class="big" id="change">Look for something else</button><button id="again">Read it again</button></div>
+  </div></div>
+</main>
+
+<script src="voice.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="stories.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { LIST, parts } = Stories, S = { story: 'pigs', how: 'look', goal: 'a', voice: 'computer' };
+try { const o = JSON.parse(localStorage.getItem('story-hunt')); if (o && LIST.some(s => s.id === o.story)) Object.assign(S, o); } catch {}
+
+/* goals: key, lesson, button, example, the letters to look at, and which parts of a word count (c = its parts, [letters, sound]) */
+const V = 'aeiou', cons = p => p && p[0].length === 1 && !V.includes(p[0]) && p[1] !== '-';
+const or = t => t.replace(/, (?=[^,]*$)/, ' or '); // cat, dog -> cat or dog
+const pair = (letters, sound) => c => c.flatMap((p, i) => letters.includes(p[0]) && (!sound || p[1] === sound) ? [i] : []);
+const magic = (v, s) => c => { const i = c.length - 3; return i >= 0 && c[i][0] === v && s.includes(c[i][1]) && c.at(-1)[0] === 'e' && c.at(-1)[1] === '-' ? [i, i + 2] : []; };
+const start = f => c => cons(c[0]) && cons(c[1]) && f(c[0][0], c[1][0]) ? [0, 1] : [];
+const G0 = [
+  ...['a', 'i', 'o', 'u', 'e'].map((v, i) => [`2.${i + 1}`, [2, 2, 3, 3, 4][i], v, ['cat', 'pig', 'dog', 'sun', 'bed'][i], [v], pair([v], v)]),
+  ['2.6', 4, 'll, ss, ff', 'bell', ['ll', 'ss', 'ff'], pair(['ll', 'ss', 'ff'])],
+  ['3.1', 5, 'sh', 'ship', ['sh'], pair(['sh'], 'sh')], ['3.2', 5, 'ch', 'chin', ['ch'], pair(['ch', 'tch'], 'ch')], ['3.6', 5, 'ck', 'duck', ['ck'], pair(['ck'], 'k')],
+  ['3.3', 6, 'th', 'thin', ['th'], pair(['th'], 'th')], ['3.4', 6, 'th', 'this', ['th'], pair(['th'], 'dh')], ['3.5', 6, 'wh', 'when', ['wh'], pair(['wh'], 'w')],
+  ['3.7', 6, 'ng, nk', 'king, pink', ['ng', 'nk'], c => c.flatMap((p, i) => p[0] === 'ng' ? [i] : p[0] === 'n' && p[1] === 'ng' ? [i, i + 1] : [])],
+  ['4.1', 7, 'blend with l', 'black', ['l'], start((a, b) => b === 'l')], ['4.2', 7, 'blend with r', 'drum', ['r'], c => c.flatMap((p, i) => !V.includes(p[0][0]) && c[i + 1]?.[0] === 'r' && i < 2 ? [i, i + 1] : [])], ['4.3', 7, 'blend with s', 'stop', ['s'], start(a => a === 's')],
+  ['4.4', 8, 'ending blend', 'hand, jump, fast', ['nd', 'mp', 'st'], c => { const [a, b] = c.slice(-2); return c.length > 2 && cons(a) && cons(b) && a[1] !== 'ng' && b[0] !== 's' && b[0] !== a[0] ? [c.length - 2, c.length - 1] : []; }],
+  ['5.1', 9, 'a_e', 'cake', ['a'], magic('a', ['ay'])], ['5.2', 9, 'i_e', 'bike', ['i'], magic('i', ['eye'])], ['5.3', 10, 'o_e', 'bone', ['o'], magic('o', ['oh'])], ['5.4', 10, 'u_e', 'cube', ['u'], magic('u', ['yoo', 'oo'])],
+  ['6.1', 11, 'open vowel', 'go, me', ['e', 'o'], c => { const i = c.length - 1, [l, s] = c[i]; return (l === 'e' && s === 'ee') || (l === 'o' && s === 'oh') ? [i] : []; }], ['6.2', 11, 'ee, ea', 'tree, leaf', ['ee', 'ea'], pair(['ee', 'ea'], 'ee')],
+  ['6.3', 12, 'ai, ay', 'rain, day', ['ai', 'ay'], pair(['ai', 'ay'], 'ay')], ['6.4', 12, 'oa, ow', 'boat, snow', ['oa', 'ow'], pair(['oa', 'ow'], 'oh')],
+  ['6.5', 13, 'igh', 'night', ['igh'], pair(['igh'], 'eye')], ['6.6', 13, 'y', 'my', ['y'], pair(['y'], 'eye')],
+  ['6.7', 14, 'oo', 'moon', ['oo'], pair(['oo'], 'oo')], ['6.8', 14, 'oo', 'book', ['oo'], pair(['oo'], 'uu')], ['6.9', 14, 'ue, ew', 'blue, new', ['ue', 'ew'], pair(['ue', 'ew'], 'oo')],
+  ['7.1', 15, 'ar', 'car', ['ar'], pair(['ar'], 'ar')], ['7.2', 15, 'or', 'fork', ['or'], pair(['or', 'ore', 'oar'], 'or')], ['7.3', 16, 'er, ir, ur', 'her, bird, turn', ['er', 'ir', 'ur'], pair(['er', 'ir', 'ur'], 'er')],
+  ['7.4', 17, 'ou, ow', 'house, cow', ['ou', 'ow'], pair(['ou', 'ow'], 'ow')], ['7.5', 17, 'oi, oy', 'join, boy', ['oi', 'oy'], pair(['oi', 'oy'], 'oy')],
+  ['7.6', 0, 'aw, al', 'saw, ball', ['aw', 'al'], pair(['aw', 'al'], 'aw')]];
+// Listen: the sound counts. Look: only the letters count, so was and cake both have a
+const LISTEN = G0.map(([k, l, t, eg, look, f]) => ({ k, l, t, eg, look, f }));
+const spell = (l, t, re) => ({ k: t, l, t, at: w => [...w.matchAll(re)].map(m => [m.index, m[0].length]) });
+const teams = (l, ...ts) => ts.map(t => spell(l, t, new RegExp(t.replace(/, /g, '|'), 'g')));
+const silentE = (l, v) => ({ k: v + '_e', l, t: v + '_e', at: w => new RegExp(`(^|[^aeiou])${v}[^aeiou]e$`).test(w) ? [[w.length - 3, 1], [w.length - 1, 1]] : [] });
+const LOOK = [...teams(1, ...'abcdefghijklmnopqrstuvwxyz'), ...teams(2, 'a', 'i'), ...teams(3, 'o', 'u'), ...teams(4, 'e', 'll, ss, ff'), ...teams(5, 'sh', 'ch', 'ck'), ...teams(6, 'th', 'wh', 'ng, nk'),
+  ...LISTEN.filter(g => /blend/.test(g.t)), silentE(9, 'a'), silentE(9, 'i'), silentE(10, 'o'), silentE(10, 'u'), ...teams(11, 'ee, ea'), ...teams(12, 'ai, ay', 'oa', 'ow'), ...teams(13, 'igh', 'y'), ...teams(14, 'oo', 'ue, ew'),
+  ...teams(15, 'ar', 'or'), ...teams(16, 'er, ir, ur'), ...teams(17, 'ou', 'ow', 'oi, oy'), ...teams(0, 'aw, al')];
+const goals = () => S.how === 'look' ? LOOK : LISTEN;
+// the parts of this word that count for this goal: places of letters (Look) or of sounds (Listen). None = the word does not fit
+const hit = (g, w) => g.at ? g.at(w) : g.f(parts[w]);
+const total = (g, s) => s.pages.reduce((n, p) => n + p.words.filter(w => hit(g, w).length).length, 0);
+const story = () => LIST.find(s => s.id === S.story), goal = () => goals().find(g => g.k === S.goal);
+
+/* setup */
+const btn = (v, on, html, more = '') => `<button data-v="${v}" aria-pressed="${on}" ${more}>${html}</button>`;
+function setup() {
+  const s = story(), n = Object.fromEntries(goals().map(g => [g.k, total(g, s)])), look = S.how === 'look';
+  if (!goal() || n[S.goal] < 2) S.goal = look ? 'a' : '2.1';
+  $('stories').innerHTML = LIST.map(x => btn(x.id, x.id === S.story, x.pages[x.cover].svg + x.title)).join('');
+  const rows = [...LESSONS.filter(l => goals().some(g => g.l === l.n)).map(l => [l.n, l.n === 1 ? 'Lesson 1: letters' : `Lesson ${l.n}: ${l.t}`]), [0, 'More vowels']];
+  $('goals').innerHTML = rows.map(([l, t]) => `<div class="goal"><span>${t}</span><div class="row">${goals().filter(g => g.l === l).map(g => btn(g.k, g.k === S.goal, l === 1 ? g.t : `${g.t}${g.eg ? ': ' + g.eg : ''}<small>${n[g.k]}</small>`, `${n[g.k] < 2 ? 'disabled' : ''} title="${n[g.k]} in this story"`)).join('')}</div></div>`).join('');
+  $('how').innerHTML = [['look', 'Look: spelling', 'Find the letters. For th, both “this” and “path” fit.'], ['listen', 'Listen: phonics', 'Find the sound. For th as in “this”, the word “path” does not fit.']].map(([v, t, d]) => btn(v, v === S.how, `${t}<small>${d}</small>`)).join('');
+  $('voice').innerHTML = [['computer', 'Computer', 'Reads the page and the words you find.'], ['teacher', 'No voice', 'You or your students read aloud.']].map(([v, t, d]) => btn(v, v === S.voice, `${t}<small>${d}</small>`)).join('');
+  $('count').textContent = `${n[S.goal]} words to find on ${s.pages.length} pages`;
+  try { localStorage.setItem('story-hunt', JSON.stringify(S)); } catch {}
+}
+for (const [id, k] of [['stories', 'story'], ['how', 'how'], ['goals', 'goal'], ['voice', 'voice']]) $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const i = [...$(id).querySelectorAll('button')].indexOf(b), t = goal().t;
+  S[k] = b.dataset.v; if (k === 'how' && !goal()) S.goal = goals().find(g => g.t === t)?.k; // keep the same letters when switching
+  setup(); $(id).querySelectorAll('button')[i].focus({ preventScroll: true });
+});
+const show = id => { for (const m of ['setup', 'play', 'end']) $(m).hidden = m !== id; scrollTo(0, 0); };
+
+/* game */
+let G = null;
+const say = t => Sound.word(t, S.voice), page = () => G.s.pages[G.p];
+function begin() { G = { s: story(), g: goal(), p: 0, ok: new Set(), again: new Set(), trap: new Set() }; show('play'); open(); }
+function open() {
+  const pg = page(), g = G.g; let i = 0; Object.assign(G, { found: 0, need: pg.words.filter(w => hit(g, w).length).length, done: false });
+  $('art').innerHTML = pg.svg; $('text').scrollTop = 0;
+  $('lines').innerHTML = pg.t.split('|').map(l => `<span>${l.replace(/[A-Za-z]+/g, w => `<button class="w" data-i="${i++}">${w}</button>`)}</span>`).join(' ');
+  $('dots').innerHTML = G.s.pages.map((_, i) => `<i class="${i < G.p ? 'ok' : i === G.p ? 'cur' : ''}"></i>`).join(''); $('dots').setAttribute('aria-label', `Page ${G.p + 1} of ${G.s.pages.length}`);
+  $('goalt').innerHTML = g.at ? `Find the words with <b>${or(g.t)}</b>` : `Find the words with <b>${g.t}</b> as in ${or(g.eg)}`;
+  $('read').hidden = !Sound.canSay('a', S.voice); $('rest').hidden = false; $('next').hidden = true; $('next').textContent = G.p + 1 < G.s.pages.length ? 'Next page' : 'The end';
+  G.need ? tell() : finish('None on this page. Read it and go on.');
+}
+const tell = t => $('msg').textContent = t || `${G.found} of ${G.need} found`;
+function finish(t) { G.done = true; $('rest').hidden = true; $('next').hidden = false; tell(t); }
+// color the letters that count: vowels red, consonants blue
+function light(b, cls) {
+  const word = b.textContent, w = word.toLowerCase(), h = hit(G.g, w); let n = 0, out = 0, html = '';
+  const spots = G.g.at ? h.map(([a, l]) => [a, l, V.includes(w[a])]) : parts[w].flatMap((p, i) => { const a = n; n += p[0].length; return h.includes(i) ? [[a, p[0].length, V.includes(p[0][0]) || p[1] === 'eye']] : []; });
+  for (const [a, l, v] of spots) { html += word.slice(out, a) + `<b class="${v ? 'v' : ''}">${word.slice(a, a + l)}</b>`; out = a + l; }
+  b.innerHTML = html + word.slice(out);
+  b.classList.add(cls); b.setAttribute('aria-disabled', 'true');
+}
+$('lines').addEventListener('click', e => {
+  const b = e.target.closest('.w'); if (!b) return; const word = b.textContent, w = word.toLowerCase(), g = G.g;
+  if (b.getAttribute('aria-disabled')) return say(word);
+  if (G.done && !hit(g, w).length) return say(word); // a finished page: tap any word to hear it
+  if (hit(g, w).length) {
+    light(b, 'yes'); G.found++; G.ok.add(w); say(word); if (G.found < G.need) { Sound.fx.join(); return tell(); }
+    Sound.fx.good(); return finish(`You found ${G.need === 1 ? 'it' : `all ${G.need}`}!`);
+  }
+  Sound.fx.bad(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+  const like = !g.at && g.look.find(l => w.includes(l)), vowel = like && !/blend/.test(g.t) && g.k !== '2.6';
+  if (vowel) G.trap.add(w);
+  tell(vowel ? `“${word}” has ${like}, but not the sound in ${or(g.eg)}.` : g.at ? `No ${or(g.t)} in “${word}”.` : `Not “${word}”. Look for ${g.t}, as in ${or(g.eg)}.`);
+});
+$('rest').onclick = () => {
+  for (const b of $('lines').querySelectorAll('.w')) { const w = b.textContent.toLowerCase(); if (!b.getAttribute('aria-disabled') && hit(G.g, w).length) { light(b, 'shown'); G.again.add(w); } }
+  finish('Here are the rest.'); $('next').focus({ preventScroll: true });
+};
+$('read').onclick = () => say(page().t.replace(/\|/g, ' '));
+function next() {
+  if (!G?.done) return; Sound.stop(); if (++G.p < G.s.pages.length) { open(); $('lines').querySelector('.w').focus({ preventScroll: true }); return; }
+  for (const w of G.again) G.ok.delete(w);
+  const li = s => [...s].sort().map(w => `<li>${w === 'i' ? 'I' : w}</li>`).join('');
+  $('endt').textContent = G.s.title; $('demo2').innerHTML = G.s.pages.at(-1).svg;
+  for (const [id, s] of [['ok', G.ok], ['ag', G.again], ['tr', G.trap]]) { $(id + 'w').innerHTML = li(s); $(id + 'box').hidden = !s.size; }
+  show('end'); $('endt').focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => { if (!$('play').hidden && e.key === 'ArrowRight') next(); });
+$('next').onclick = next; $('start').onclick = $('again').onclick = begin;
+$('quit').onclick = $('change').onclick = () => { Sound.stop(); setup(); show('setup'); };
+$('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); };
+
+Sound.onVoices(() => { if (G && !$('play').hidden) $('read').hidden = !Sound.canSay('a', S.voice); });
+window.HUNT = { LOOK, LISTEN, hit, total }; // for checking
+setup();
+}
+</script></body></html>

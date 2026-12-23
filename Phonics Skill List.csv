@@ -10,8 +10,10 @@
 0 Alphabet,Match capital and lowercase: hard,Aa Bb Dd Ee Gg Qq Rr,Parent and Baby
 0 Alphabet,Tell capital from lowercase,"A-Z, a-z",Sound Sort
 0 Alphabet,Tell lookalikes apart,"b/d, p/q, m/n, i/l, u/v",Letter Detective
+0 Alphabet,Sort vowels and consonants,a e i o u / all other letters,"Sound Sort, Rocket Blast"
 1 Letter sounds,Set 1 sounds,s a t p i n,"Rocket Blast, Sound Sort"
 2 Short-vowel words,Words with Set 1,"sat, pat, tap, nap, pan, sit, pit, tip, sip, nip, pin, tin","Word Train, Word Slingshot"
+2 Short-vowel words,Find the vowel in a word,"map = a, pig = i, sun = u","Word Train, Sound Detective"
 1 Letter sounds,Set 2 sounds,m d g o c k,"Rocket Blast, Sound Sort"
 2 Short-vowel words,Words with Sets 1-2,"dam, Sam, cat, mat, cap, map, man, can, kid, dig, dip, pot, mop, dog","Word Train, Word Slingshot"
 1 Letter sounds,Set 3 sounds,e u r h b,"Rocket Blast, Sound Sort"

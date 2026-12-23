@@ -1,0 +1,36 @@
+/* Shared by the door games. Each page sets the colors: --ink --snow (paper) --shade --btn --red --deep --blue --gold --pine (chosen) */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--snow);color:var(--ink);font:500 17px/1.45 Fredoka,"Comic Sans MS",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1{font-size:clamp(38px,7vw,64px);line-height:1;margin:0;font-weight:600}h2{font-size:22px;margin:0 0 10px;font-weight:600}p{margin:0}
+button,summary,.home{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,.home{border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--btn);text-decoration:none}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[aria-pressed=true]{background:var(--pine);color:#fff}
+.big{background:var(--red);color:#fff;font-size:22px;min-height:58px;padding:10px 30px;box-shadow:0 5px 0 var(--deep)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}.big:disabled{background:#7d9490;box-shadow:none;cursor:default}
+.word,.tile,.show{font-family:Andika,"Comic Sans MS",sans-serif}
+
+.panel{padding:26px max(4vw,16px) 130px}.wrap{max-width:1080px;margin:auto;display:grid;gap:28px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;display:grid;padding:10px 16px}.opts small{font-size:15px}
+#by{margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:10px}
+.lessons button{text-align:left;line-height:1.25}.lessons small{display:block;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>span{width:130px}.lines{display:grid;gap:12px}
+summary{padding:10px 0;min-height:44px}#exact button[aria-pressed=false]{text-decoration:line-through;opacity:.75}
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--gold);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center}
+
+#ask{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,18px);padding:10px 16px;text-align:center;overflow:auto}
+#say{font-size:clamp(20px,3.2vh,28px)}
+.sun{background:var(--gold);border-radius:12px;padding:4px 16px;font-size:clamp(17px,2.6vh,22px)}
+.show{font-size:clamp(56px,15vh,140px);line-height:1.1;font-weight:700;display:flex;gap:.25em;align-items:center;justify-content:center;flex-wrap:wrap}
+.show .pic{font-size:.85em}
+.tiles{display:flex;gap:6px}
+.tile{min-height:0;font-size:clamp(38px,10vh,92px);line-height:1.15;font-weight:700;padding:.08em .28em;border-radius:12px;background:var(--blue);color:#fff}
+.tile.v{background:var(--red)}.tile.q{background:var(--snow);color:var(--ink);box-shadow:inset 0 0 0 4px var(--ink)}.tile.s{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--shade)}
+.steps{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.words li{font:700 24px Andika,sans-serif;background:var(--btn);border-radius:12px;padding:4px 16px}.again li{background:var(--gold)}
+.no{min-height:58px;font-size:22px}
+@media(max-width:600px){.row>span{width:100%}}
