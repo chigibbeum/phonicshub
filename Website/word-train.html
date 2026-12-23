@@ -101,7 +101,7 @@ summary{padding:10px 0;min-height:44px}
 .recs span{flex:1;line-height:1.2}.recs strong{font:700 24px Andika,"Comic Sans MS",sans-serif;display:block}.recs small{font-size:14px}
 .recs button{background:#fff;padding:6px 12px}.recs .live{background:var(--red);color:#fff}
 #micmsg{font-weight:600;color:var(--deep)}
-@media(max-width:600px){.row>span{width:100%}.car{border-radius:9px}}
+@media(max-width:600px){.top{flex-wrap:wrap}.dots{flex-basis:100%}.row>span{width:100%}.car{border-radius:9px}}
 @media(max-height:640px){.dock{min-height:200px}.picks button{width:min(26vw,110px);height:min(26vw,110px);font-size:min(14vw,62px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 /* lesson picker */
@@ -130,7 +130,7 @@ summary{padding:10px 0;min-height:44px}
 </main>
 
 <main id="play" hidden>
-  <div class="top"><button id="quit">Stop</button><div class="dots" id="dots" role="img"></div></div>
+  <div class="top"><button id="quit">Stop</button><button id="full">Full screen</button><div class="dots" id="dots" role="img"></div></div>
   <div class="scene"><div class="far" data-land></div><div class="train" id="train"></div><div class="track"></div></div>
   <div class="dock"><p id="say" role="status"></p><div id="act"></div></div>
 </main>
@@ -289,6 +289,7 @@ function finish() {
 $('start').onclick = () => begin(playable());
 $('again').onclick = () => begin(playable());
 $('retry').onclick = () => begin(G.ag);
+$('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); $('full').blur(); }; // blur: Space must not press it again
 $('quit').onclick = $('change').onclick = () => { run++; Sound.stop(); setup(); show('setup'); };
 
 /* recording */
